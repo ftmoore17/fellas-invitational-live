@@ -44,7 +44,7 @@ function avatarHtml(name, color, cls) {
     return `<span class="avatar ${cls || ''}" style="border-color:${ring}"><img src="${src}" alt="${esc(name)}" loading="lazy"></span>`;
   }
   const initials = String(name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  return `<span class="avatar placeholder ${cls || ''}" style="border-color:${ring};background:${ring}22;color:${ring}" aria-label="${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg><span class="avatar-initials">${esc(initials)}</span></span>`;
+  return `<span class="avatar placeholder ${cls || ''}" style="border-color:${ring};background:${ring}22;color:${ring}" aria-label="${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></span>`;
 }
 
 const esc = (s) => String(s == null ? '' : s)
