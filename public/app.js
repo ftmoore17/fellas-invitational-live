@@ -804,7 +804,7 @@ function renderScorecard() {
             ${isScr ? `<span class="avatar-stack scramble-scoring-heads">${(p.members || []).map(m => avatarHtml(m.name, teamColor)).join('')}</span>` : avatarHtml(p.name, teamColor, 'lg')}
             <div class="ptext">
               ${isScr
-                ? `<div class="pname"><span class="nametext">${esc(p.name)}</span></div><div class="tiny">${(p.members || []).map(m => esc(m.name)).join(' · ')}</div>`
+                ? `<div class="pname"><span class="nametext" style="color:${teamColor}">${esc(p.name)}</span></div>`
                 : `<div class="pname"><span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${hcp}</span></span></div>`}
             </div>
           </div>
