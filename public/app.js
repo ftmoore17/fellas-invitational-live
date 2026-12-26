@@ -34,7 +34,7 @@ const teamHex = (color) => TEAM_HEX[color] || '#64748b';
    headshot yet get a placeholder head in their team color. */
 const HEADSHOTS = {
   'Trice': '/headshots/trice.webp',
-  'Kyle': '/headshots/kyle2.webp',
+  'Kyle': '/headshots/kyle3.webp',
   'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter2.webp', 'Churchill': '/headshots/churchill.webp', 'Ned': '/headshots/ned2.webp', 'Doug': '/headshots/doug2.webp', 'Reynolds': '/headshots/reynolds.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp',
 };
 
