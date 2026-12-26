@@ -99,7 +99,7 @@ body.scoring-lock #app-header { position: relative; flex: none; }
 body.scoring-lock #tab-content {
   flex: 1 1 auto; min-height: 0; overflow: hidden; width: 100%;
   display: flex; flex-direction: column;
-  padding-top: 6px; padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  padding-top: 6px; padding-bottom: calc(58px + env(safe-area-inset-bottom));
 }
 body.scoring-lock #score-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 body.scoring-lock .pillrow { padding-bottom: 4px; }
