@@ -584,3 +584,8 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 /* Match Center without color bars: bigger heads, bigger names */
 .pairvs .pname { font-size: 15px; gap: 9px; }
 .pairvs .namesblock { gap: 12px; }
+/* Heads a bit bigger everywhere */
+.avatar { width: 40px; height: 40px; }
+.avatar.sm { width: 30px; height: 30px; }
+.avatar.lg { width: 52px; height: 52px; }
+.scramble-scoring-heads .avatar { width: 42px; height: 42px; }
