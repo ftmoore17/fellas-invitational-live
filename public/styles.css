@@ -589,3 +589,19 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 .avatar.sm { width: 30px; height: 30px; }
 .avatar.lg { width: 52px; height: 52px; }
 .scramble-scoring-heads .avatar { width: 42px; height: 42px; }
+
+/* Scoring fit fix: names never cut, stepper/net give back width */
+.scorer-card { padding: 8px 12px; }
+.scorer-card .pinfo { flex: 1 1 auto; width: auto; }
+.scorer-card .avatar.lg { width: 44px; height: 44px; }
+.scorer-card .pname { font-size: 16px; }
+.scorer-card .pname .nametext { overflow: visible; text-overflow: clip; }
+.scorer-card .stepper button { width: 38px; }
+.scorer-card .stepper .val { min-width: 36px; font-size: 20px; }
+.netbox { width: 34px; }
+/* Scramble scoring: four heads in a row, names on one line under them,
+   stepper centered on the right */
+.scorer-card.scr .pinfo { flex-direction: column; align-items: flex-start; gap: 6px; }
+.scramble-scoring-heads .avatar { width: 40px; height: 40px; }
+.scorer-card.scr .ptext .tiny { white-space: nowrap; font-size: 12.5px; }
+.scorer-card.scr .stepper { margin-inline: 12px 0; align-self: center; }
