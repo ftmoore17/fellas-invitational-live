@@ -29,6 +29,24 @@ const TEAM_HEX = {
 };
 const teamHex = (color) => TEAM_HEX[color] || '#64748b';
 
+/* AI golfer headshots (Dec 26, 2026 test set). Keyed by the player's
+   roster name; polo color matches their team. Players without a
+   headshot yet get a placeholder head in their team color. */
+const HEADSHOTS = {
+  'Trice': '/headshots/trice.webp',
+  'Kyle': '/headshots/kyle.webp',
+  'William L': '/headshots/william-l.webp',
+};
+function avatarHtml(name, color, cls) {
+  const src = HEADSHOTS[name];
+  const ring = teamHex(color);
+  if (src) {
+    return `<span class="avatar ${cls || ''}" style="border-color:${ring}"><img src="${src}" alt="${esc(name)}" loading="lazy"></span>`;
+  }
+  const initials = String(name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return `<span class="avatar placeholder ${cls || ''}" style="border-color:${ring};background:${ring}22;color:${ring}" aria-label="${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg><span class="avatar-initials">${esc(initials)}</span></span>`;
+}
+
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
@@ -133,7 +151,7 @@ async function renderPlayerClaim() {
       <div class="tiny" style="margin-bottom:8px">Tap your name, then enter the PIN Trice gave you.</div>
       <div class="playerpick" id="ppick">${players.map(p => `
         <div class="prow" data-id="${p.id}" data-name="${esc(p.name)}">
-          <span class="swatch" style="background:${teamHex(p.team)}"></span>
+          ${avatarHtml(p.name, p.team, 'lg')}
           <span class="pname">${esc(p.name)}</span>
           <span class="pmeta">${esc(p.team || '')} · Tier ${esc(p.tier || '–')}</span>
         </div>`).join('')}</div>
@@ -329,7 +347,7 @@ async function renderStandings() {
           <td class="total">${fmtPts(t.total)}</td>
         </tr>
         <tr class="teamdetail" data-team="${t.teamId}"${state.lbTeam === t.teamId ? '' : ' hidden'}>
-          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember"><b>${esc(m.tier || '–')}</b> · ${esc(m.name)}</span>`).join('')}</div></td>
+          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}</span>`).join('')}</div></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
@@ -549,9 +567,9 @@ function pairVsCard(ev, m) {
   // (left of side A, right of side B), vertically centered on the name
   // stack. The VS badge shares the single grid row and centers on the
   // names the same way.
-  const namesHtml = (s) => (s.players || []).map(p => `<div class="pname"><span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${p.strokes}</span></span></div>`).join('');
+  const namesHtml = (s, color) => (s.players || []).map(p => `<div class="pname">${avatarHtml(p.name, color)}<span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${p.strokes}</span></span></div>`).join('');
   const sideHtml = (s, color, align) => {
-    const names = `<div class="namesblock">${namesHtml(s)}</div>`;
+    const names = `<div class="namesblock">${namesHtml(s, color)}</div>`;
     const pill = `<span class="swatch" style="background:${teamHex(color)}"></span>`;
     return align === 'right' ? names + pill : pill + names;
   };
@@ -783,7 +801,7 @@ function renderScorecard() {
       <div class="scorer-card${isScr ? ' scr' : ''}" data-pid="${p.id}" data-hs="${holeStrokes}">
         <div class="phead">
           <div class="pinfo">
-            <span class="swatch" style="background:${teamHex(teamColor)}"></span>
+            ${isScr ? `<span class="swatch" style="background:${teamHex(teamColor)}"></span>` : avatarHtml(p.name, teamColor, 'lg')}
             <div class="ptext">
               ${isScr
                 ? `<div class="pname"><span class="nametext">${esc(p.name)}</span></div>`
@@ -973,7 +991,7 @@ async function renderTicketsBoard() {
     html += `<div class="boardhead tk"><span></span><span>Player</span><span class="num">NB</span><span class="num">GB</span><span class="num">NE</span><span class="num">GE</span><span class="num">NA</span><span class="num">Tickets</span></div>`;
     rows.forEach((r, i) => {
       html += `<div class="boardrow"><div class="brow tk"><span class="rank">${i + 1}</span>`
-        + `<span class="bname"><span class="swatch" style="background:${teamHex(r.color)}"></span><span class="t">${esc(r.name)}</span></span>`
+        + `<span class="bname">${avatarHtml(r.name, r.color)}<span class="t">${esc(r.name)}</span></span>`
         + `<span class="num">${r.netBirdies || ''}</span>`
         + `<span class="num">${r.grossBirdies || ''}</span>`
         + `<span class="num">${r.netEagles || ''}</span>`
@@ -1023,8 +1041,11 @@ async function renderMatchBoard() {
       : data.format === 'singles' ? r.name
       : r.players.map(p => p.name).join(' & ');
     const color = r.color;
+    const faces = data.format === 'scramble'
+      ? `<span class="swatch" style="background:${teamHex(color)}"></span>`
+      : `<span class="avatar-stack">${(r.players || [{ name: r.name }]).map(pl => avatarHtml(pl.name, color)).join('')}</span>`;
     html += `<details class="boardrow"><summary><span class="rank">${i + 1}</span>`
-      + `<span class="bname"><span class="swatch" style="background:${teamHex(color)}"></span><span class="t">${esc(name)}</span></span>`
+      + `<span class="bname">${faces}<span class="t">${esc(name)}</span></span>`
       + `<span class="num">${r.thru || '–'}</span>`
       + `<span class="num ${toParClass(r.toPar)}">${fmtToPar(r.toPar)}</span></summary>`
       + `<div class="body">${matchDetailHtml(data.format, r)}</div></details>`;
@@ -1107,7 +1128,7 @@ function matchDetailHtml(format, r) {
   }
   let bout = bplayers.map((pl, pi) => {
     const flags = (pl.holes || []).map((_, i) => takenBy[i] === pi);
-    return `<div class="dplayer"><span class="namewrap"><span class="nametext">${esc(pl.name)}</span>${pl.strokes != null ? `<span class="hcpbadge">${pl.strokes}</span>` : ''}</span></div>`
+    return `<div class="dplayer">${avatarHtml(pl.name, r.color, 'sm')} <span class="namewrap"><span class="nametext">${esc(pl.name)}</span>${pl.strokes != null ? `<span class="hcpbadge">${pl.strokes}</span>` : ''}</span></div>`
       + holeChips(pl.holes || [], true, flags, true);
   }).join('');
   bout += `<div class="dsub">Highlighted nets are the ones counted.</div>`;
@@ -1124,7 +1145,7 @@ async function renderWeekendBoard() {
   html += `<div class="boardhead"><span></span><span>Player</span><span class="num">Thru</span><span class="num">Net</span><span class="num">To Par</span></div>`;
   data.rows.forEach((r, i) => {
     html += `<details class="boardrow" data-pid="${r.playerId}"${state.boards.weekendPlayer === r.playerId ? ' open' : ''}><summary><span class="rank">${i + 1}</span>`
-      + `<span class="bname"><span class="swatch" style="background:${teamHex(r.color)}"></span><span class="t">${esc(r.name)} <span class="pill">${esc(r.tier || '')}</span></span></span>`
+      + `<span class="bname">${avatarHtml(r.name, r.color)}<span class="t">${esc(r.name)} <span class="pill">${esc(r.tier || '')}</span></span></span>`
       + `<span class="num">${r.thru || '–'}</span>`
       + `<span class="num">${r.netTotal == null ? '–' : r.netTotal}</span>`
       + `<span class="num ${toParClass(r.toPar)}">${fmtToPar(r.toPar)}</span></summary>`
@@ -1189,7 +1210,7 @@ async function renderNineBoard(nine) {
   html += `<table class="rows"><thead><tr><th></th><th>Player</th><th class="num">Thru</th><th class="num">Net</th></tr></thead><tbody>`;
   data.rows.forEach((r, i) => {
     html += `<tr><td class="rank">${i + 1}</td>
-      <td><span class="swatch" style="background:${teamHex(r.color)}"></span> ${esc(r.name)} <span class="pill">${esc(r.tier || '')}</span></td>
+      <td>${avatarHtml(r.name, r.color, 'sm')} ${esc(r.name)} <span class="pill">${esc(r.tier || '')}</span></td>
       <td class="num">${r.thru || '–'}</td>
       <td class="num">${r.netTotal == null ? '–' : r.netTotal}</td></tr>`;
   });
@@ -1237,11 +1258,11 @@ async function renderSchedule() {
     let players = '';
     if (p) {
       if (m.format === 'scramble') {
-        const names = (p.players || []).map(x => esc(x.name)).join(', ');
-        players = wrap(`<span style="font-weight:700">${names}</span>`, teamHex(p.team && p.team.color), null);
+        const names = (p.players || []).map(x => `<span class="sched-names">${avatarHtml(x.name, p.team && p.team.color, 'sm')}<b>${esc(x.name)}</b></span>`).join(' ');
+        players = wrap(names, teamHex(p.team && p.team.color), null);
       } else if (p.sideA && p.sideB) {
-        const names = (s) => (s.players || []).map(x => esc(x.name)).join(' & ');
-        players = wrap(`<span style="font-weight:700">${names(p.sideA)}</span> vs <span style="font-weight:700">${names(p.sideB)}</span>`, teamHex(p.sideA.color), teamHex(p.sideB.color));
+        const names = (s) => (s.players || []).map(x => `<span class="sched-names">${avatarHtml(x.name, s.color, 'sm')}<b>${esc(x.name)}</b></span>`).join(' &amp; ');
+        players = wrap(`${names(p.sideA)} vs ${names(p.sideB)}`, teamHex(p.sideA.color), teamHex(p.sideB.color));
       }
     }
     // Singles (M6/M7) before pairings are seeded: show the player's own
@@ -1513,7 +1534,7 @@ async function adminPlayers() {
   el.innerHTML = `<div class="card"><h2>Players & Claim PINs</h2>
     <div class="sub">Text each player their PIN. Tap regenerate to issue a new one.</div>
     ${players.map(p => `
-      <details class="adminrow"><summary><span class="swatch" style="background:${teamHex(p.team_color)}"></span> ${esc(p.name)} <span class="tiny">· ${esc(p.team_color || '')} · Tier ${esc(p.tier || '–')} · idx ${p.ghin_index}</span></summary>
+      <details class="adminrow"><summary>${avatarHtml(p.name, p.team_color, 'sm')} ${esc(p.name)} <span class="tiny">· ${esc(p.team_color || '')} · Tier ${esc(p.tier || '–')} · idx ${p.ghin_index}</span></summary>
       <div class="body">
         <div class="kv"><span>Claim PIN</span><span class="pin">${esc(p.claim_pin || '—')}</span></div>
         <div class="rowflex mt">
@@ -1790,6 +1811,7 @@ async function renderCalcutta() {
       <h2 class="cteam-head"><span><span class="cdot" style="background:${teamHex(t.color)}"></span> ${esc(t.color)}</span><span>${cMoney(t.total_cents)} Total</span></h2>
       ${t.bids.length === 0 ? `<div class="sub">No bids yet.</div>` : t.bids.map(b => `
         <div class="cbid">
+          ${avatarHtml(b.name, t.color)}
           <div class="cbid-main">
             <span>${esc(b.name)}</span>
             <span class="tiny">${b.pct}% of team</span>
@@ -1826,7 +1848,7 @@ async function renderCalcutta() {
       ${payoutData.payouts.map(p => `
         <div class="cpay">
           <div class="cpay-head"><span class="cdot" style="background:${teamHex(p.color)}"></span><b>${ordinal(p.place)} · ${esc(p.color)}</b></div>
-          ${p.cuts.map(c => `<div class="cbid"><div class="cbid-main"><b>${esc(c.name)}</b><span class="tiny">${c.pct}% of team</span></div><div class="cbid-amt">${cMoney(c.cut_cents)}</div></div>`).join('')}
+          ${p.cuts.map(c => `<div class="cbid">${avatarHtml(c.name, p.color)}<div class="cbid-main"><b>${esc(c.name)}</b><span class="tiny">${c.pct}% of team</span></div><div class="cbid-amt">${cMoney(c.cut_cents)}</div></div>`).join('')}
         </div>`).join('')}`}
     </div>`;
 
