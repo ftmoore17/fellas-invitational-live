@@ -617,3 +617,5 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 .boardhead.matchboard, details.boardrow.matchboard summary { grid-template-columns: 22px 1fr 34px 44px; }
 details.boardrow summary .bname .t, div.boardrow .brow .bname .t { white-space: nowrap; }
 .avatar img { transform: scale(1.0); }
+
+.trophy{width:14px;height:14px;vertical-align:-2px;margin-left:1px}

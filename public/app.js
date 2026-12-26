@@ -37,6 +37,9 @@ const HEADSHOTS = {
   'Kyle': '/headshots/kyle.webp',
   'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter.webp', 'Churchill': '/headshots/churchill.webp', 'Ned': '/headshots/ned.webp', 'Doug': '/headshots/doug.webp', 'Reynolds': '/headshots/reynolds.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp',
 };
+
+const TROPHIES = { 'Trice':2,'Thomas':3,'Kyle':3,'William L':1,'Hunter':1,'Reynolds':1,'James':1,'Trevor':1,'Walker P':2,'Grier':1,'Walker A':1,'Sharp':1,'Sam':1,'Preston':1 };
+function trophyHtml(name){ const n=TROPHIES[name]||0; return n? ' '+'<img class="trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(n):''; }
 function avatarHtml(name, color, cls) {
   const src = HEADSHOTS[name];
   const ring = teamHex(color);
@@ -347,7 +350,7 @@ async function renderStandings() {
           <td class="total">${fmtPts(t.total)}</td>
         </tr>
         <tr class="teamdetail" data-team="${t.teamId}"${state.lbTeam === t.teamId ? '' : ' hidden'}>
-          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}</span>`).join('')}</div></td>
+          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
