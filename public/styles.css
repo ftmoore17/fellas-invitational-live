@@ -618,4 +618,4 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 details.boardrow summary .bname .t, div.boardrow .brow .bname .t { white-space: nowrap; }
 .avatar img { transform: scale(1.0); }
 
-.trophy{width:14px;height:14px;vertical-align:-2px;margin-left:1px}
+.trophy{width:20px;height:20px;vertical-align:-2px;margin-left:1px}
