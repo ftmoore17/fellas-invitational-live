@@ -538,11 +538,11 @@ input.camt.cerr { border-color: var(--red); }
 .cvenmo { text-decoration: none; text-align: center; }
 
 /* ---------- player headshots ---------- */
-.avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; vertical-align: middle; background: #eef2f7; position: relative; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #64748b; display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; vertical-align: middle; background: #eef2f7; position: relative; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
 .avatar.placeholder svg { width: 78%; height: 78%; display: block; }
 .avatar-initials { position: absolute; bottom: 1px; right: 2px; font-size: 8px; font-weight: 900; line-height: 1; background: rgba(255,255,255,.88); border-radius: 999px; padding: 1px 3px; }
-.avatar.sm { width: 26px; height: 26px; border-width: 1.5px; }
+.avatar.sm { width: 26px; height: 26px; border-width: 2.5px; }
 .avatar.lg { width: 46px; height: 46px; }
 .avatar-stack { display: inline-flex; flex: none; }
 .avatar-stack .avatar + .avatar { margin-left: -10px; }
