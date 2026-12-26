@@ -35,7 +35,7 @@ const teamHex = (color) => TEAM_HEX[color] || '#64748b';
 const HEADSHOTS = {
   'Trice': '/headshots/trice.webp',
   'Kyle': '/headshots/kyle7.webp',
-  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter6.webp', 'Churchill': '/headshots/churchill6.webp', 'Ned': '/headshots/ned2.webp', 'Doug': '/headshots/doug6.webp', 'Reynolds': '/headshots/reynolds2.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp', 'Grier': '/headshots/grier.webp', 'Haigen': '/headshots/haigen2.webp', 'Mercer': '/headshots/mercer2.webp',
+  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter6.webp', 'Churchill': '/headshots/churchill6.webp', 'Ned': '/headshots/ned2.webp', 'Doug': '/headshots/doug6.webp', 'Reynolds': '/headshots/reynolds2.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp', 'Grier': '/headshots/grier.webp', 'Haigen': '/headshots/haigen2.webp', 'Mercer': '/headshots/mercer2.webp', 'James': '/headshots/james.webp', 'Trevor': '/headshots/trevor.webp', 'Sharp': '/headshots/sharp.webp', 'Bradley': '/headshots/bradley.webp',
 };
 
 const TROPHIES = { 'Trice':2,'Thomas':3,'Kyle':3,'William L':1,'Hunter':1,'Reynolds':1,'James':1,'Trevor':1,'Walker P':2,'Grier':1,'Walker A':1,'Sharp':1,'Sam':1,'Preston':1 };
