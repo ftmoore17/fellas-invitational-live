@@ -578,3 +578,9 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 .sched-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; text-align: left; max-width: 340px; margin: 0 auto; }
 .scramble-heads { justify-content: flex-start; }
 .paircard .side .matchstatus { text-align: left; }
+/* Expanded roster: even 2x2, never 3-and-1 */
+.teammembers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.tmember { font-size: 13px; white-space: nowrap; }
+/* Match Center without color bars: bigger heads, bigger names */
+.pairvs .pname { font-size: 15px; gap: 9px; }
+.pairvs .namesblock { gap: 12px; }

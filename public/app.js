@@ -568,12 +568,8 @@ function pairVsCard(ev, m) {
   // (left of side A, right of side B), vertically centered on the name
   // stack. The VS badge shares the single grid row and centers on the
   // names the same way.
-  const namesHtml = (s, color) => (s.players || []).map(p => `<div class="pname">${avatarHtml(p.name, color)}<span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${p.strokes}</span></span></div>`).join('');
-  const sideHtml = (s, color, align) => {
-    const names = `<div class="namesblock">${namesHtml(s, color)}</div>`;
-    const pill = `<span class="swatch" style="background:${teamHex(color)}"></span>`;
-    return align === 'right' ? names + pill : pill + names;
-  };
+  const namesHtml = (s, color) => (s.players || []).map(p => `<div class="pname">${avatarHtml(p.name, color, 'lg')}<span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${p.strokes}</span></span></div>`).join('');
+  const sideHtml = (s, color, align) => `<div class="namesblock">${namesHtml(s, color)}</div>`;
   return `
     <div class="paircard">
       <div class="phead"><span>${esc(ev.teeTime || '')}</span><span>${esc(ev.courseLabel || '')}</span></div>
