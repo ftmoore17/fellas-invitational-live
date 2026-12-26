@@ -245,6 +245,7 @@ function evaluateScramblePairing(pairing, course) {
     complete: played.length === 18,
     thru: played.length,
     par,
+    players: getPairingPlayers(pairing.id).map(r => ({ id: r.id, name: r.name, tier: r.tier })),
   };
 }
 
@@ -446,7 +447,7 @@ function computeMatchBoard(tournamentId, matchNo) {
         total = ct; toPar = cp;
       }
       rows.push({
-        teamId: ev.teamId, color: teams.get(ev.teamId),
+        teamId: ev.teamId, color: teams.get(ev.teamId), players: ev.players,
         course: ev.courseName, teeTime: ev.teeTime,
         total: ev.thru ? total : null, toPar,
         capped,
