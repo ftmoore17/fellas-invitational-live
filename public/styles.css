@@ -54,13 +54,13 @@ body {
 #tab-bar {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
   display: flex; background: var(--navy-900);
-  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  padding: 2px 4px calc(2px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(255,255,255,.08);
 }
 .tab-btn {
   flex: 1; background: none; border: none; color: #8ea0bd; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  font-size: 10.5px; padding: 6px 0; border-radius: 10px; font-weight: 600;
+  font-size: 10.5px; padding: 2px 0; border-radius: 10px; font-weight: 600;
 }
 .tab-btn .tab-icon { font-size: 26px; height:32px; display:flex; align-items:flex-end; justify-content:center; }
 .tab-btn.active { color: #fff; background: rgba(255,255,255,.1); }
