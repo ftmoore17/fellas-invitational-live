@@ -608,3 +608,7 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 /* Schedule scramble: symmetrical centered 2x2, head over name */
 .sched-grid { grid-template-columns: 1fr 1fr; max-width: 300px; gap: 12px 20px; text-align: center; }
 .sched-grid .sched-player { flex-direction: column; gap: 5px; justify-content: center; }
+/* Schedule scramble: all four in one row */
+.sched-grid { grid-template-columns: repeat(4, 1fr); max-width: none; gap: 6px; }
+.sched-grid .sched-player { font-size: 13px; }
+.sched-grid .avatar { width: 52px; height: 52px; }
