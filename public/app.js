@@ -35,7 +35,7 @@ const teamHex = (color) => TEAM_HEX[color] || '#64748b';
 const HEADSHOTS = {
   'Trice': '/headshots/trice.webp',
   'Kyle': '/headshots/kyle.webp',
-  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter.webp', 'Churchill': '/headshots/churchill.webp', 'Ned': '/headshots/ned.webp', 'Doug': '/headshots/doug.webp', 'Reynolds': '/headshots/reynolds.webp', 'Thomas': '/headshots/thomas.webp',
+  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter.webp', 'Churchill': '/headshots/churchill.webp', 'Ned': '/headshots/ned.webp', 'Doug': '/headshots/doug.webp', 'Reynolds': '/headshots/reynolds.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp',
 };
 function avatarHtml(name, color, cls) {
   const src = HEADSHOTS[name];
