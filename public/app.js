@@ -34,8 +34,8 @@ const teamHex = (color) => TEAM_HEX[color] || '#64748b';
    headshot yet get a placeholder head in their team color. */
 const HEADSHOTS = {
   'Trice': '/headshots/trice.webp',
-  'Kyle': '/headshots/kyle5.webp',
-  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter4.webp', 'Churchill': '/headshots/churchill3.webp', 'Ned': '/headshots/ned2.webp', 'Doug': '/headshots/doug5.webp', 'Reynolds': '/headshots/reynolds2.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp', 'Grier': '/headshots/grier.webp', 'Haigen': '/headshots/haigen.webp', 'Mercer': '/headshots/mercer.webp',
+  'Kyle': '/headshots/kyle6.webp',
+  'William L': '/headshots/william-l.webp', 'Hunter': '/headshots/hunter6.webp', 'Churchill': '/headshots/churchill4.webp', 'Ned': '/headshots/ned2.webp', 'Doug': '/headshots/doug6.webp', 'Reynolds': '/headshots/reynolds2.webp', 'Thomas': '/headshots/thomas.webp', 'Steven': '/headshots/steven.webp', 'Grier': '/headshots/grier.webp', 'Haigen': '/headshots/haigen.webp', 'Mercer': '/headshots/mercer.webp',
 };
 
 const TROPHIES = { 'Trice':2,'Thomas':3,'Kyle':3,'William L':1,'Hunter':1,'Reynolds':1,'James':1,'Trevor':1,'Walker P':2,'Grier':1,'Walker A':1,'Sharp':1,'Sam':1,'Preston':1 };
