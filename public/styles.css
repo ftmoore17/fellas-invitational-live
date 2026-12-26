@@ -616,4 +616,4 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 .boardhead, details.boardrow summary, div.boardrow .brow { grid-template-columns: 24px 1fr 30px 30px 40px; }
 .boardhead.matchboard, details.boardrow.matchboard summary { grid-template-columns: 22px 1fr 34px 44px; }
 details.boardrow summary .bname .t, div.boardrow .brow .bname .t { white-space: nowrap; }
-.avatar img { transform: scale(1.18); }
+.avatar img { transform: scale(1.0); }
