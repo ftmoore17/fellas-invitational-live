@@ -605,3 +605,6 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 .scramble-scoring-heads .avatar { width: 40px; height: 40px; }
 .scorer-card.scr .ptext .tiny { white-space: nowrap; font-size: 12.5px; }
 .scorer-card.scr .stepper { margin-inline: 12px 0; align-self: center; }
+/* Schedule scramble: symmetrical centered 2x2, head over name */
+.sched-grid { grid-template-columns: 1fr 1fr; max-width: 300px; gap: 12px 20px; text-align: center; }
+.sched-grid .sched-player { flex-direction: column; gap: 5px; justify-content: center; }
