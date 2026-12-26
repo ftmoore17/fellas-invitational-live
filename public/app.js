@@ -520,6 +520,7 @@ function scrambleRowCard(ev, place) {
       <div class="phead"><span>${esc(ev.teeTime || '')}</span><span>${esc(ev.courseName || '')}</span></div>
       <div class="vs"><div class="side">
         <div class="tlabel" style="color:${teamHex(ev.color)}">${placeBadge}${esc(ev.color)}</div>
+        <div class="scramble-heads">${(ev.players || []).map(pl => `<span class="scramble-head">${avatarHtml(pl.name, ev.color)}<span>${esc(pl.name)}</span></span>`).join('')}</div>
         <div class="matchstatus" style="margin:2px 0">${ev.complete ? 'Final' : 'Thru ' + ev.thru}</div>
         <div style="font-size:2em;font-weight:800;color:${scoreColor};line-height:1">${score}</div>
       </div></div>
@@ -694,7 +695,7 @@ function scoringPlayers() {
   if (d.format === 'scramble') {
     // Scramble is scored per TEAM (gross only): the row's identity is the
     // team's color name — not the course being played.
-    return [{ id: d.evaluation.teamId, name: d.evaluation.color || 'Team', team: d.evaluation.color || null, teamRow: true }];
+    return [{ id: d.evaluation.teamId, name: d.evaluation.color || 'Team', team: d.evaluation.color || null, teamRow: true, members: d.evaluation.players || [] }];
   }
   const ev = d.evaluation;
   return [...(ev.sideA.players || []), ...(ev.sideB.players || [])];
@@ -801,10 +802,10 @@ function renderScorecard() {
       <div class="scorer-card${isScr ? ' scr' : ''}" data-pid="${p.id}" data-hs="${holeStrokes}">
         <div class="phead">
           <div class="pinfo">
-            ${isScr ? `<span class="swatch" style="background:${teamHex(teamColor)}"></span>` : avatarHtml(p.name, teamColor, 'lg')}
+            ${isScr ? `<span class="avatar-stack scramble-scoring-heads">${(p.members || []).map(m => avatarHtml(m.name, teamColor)).join('')}</span>` : avatarHtml(p.name, teamColor, 'lg')}
             <div class="ptext">
               ${isScr
-                ? `<div class="pname"><span class="nametext">${esc(p.name)}</span></div>`
+                ? `<div class="pname"><span class="nametext">${esc(p.name)}</span></div><div class="tiny">${(p.members || []).map(m => esc(m.name)).join(' · ')}</div>`
                 : `<div class="pname"><span class="namewrap"><span class="nametext">${esc(p.name)}</span><span class="hcpbadge">${hcp}</span></span></div>`}
             </div>
           </div>
@@ -1035,16 +1036,14 @@ async function renderMatchBoard() {
   const splitNote = n === 4 || n === 5;
   const prizeKey = data.format === 'scramble' ? 'scrambleLowNet' : data.format === 'singles' ? 'singlesLowNet' : 'matchLowNet';
   let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>${label}${splitNote ? ' *' : ''}</h2></div><div class="sub">Live · Tap a row for hole-by-hole.</div></div>${prizeTitle(prizeKey)}</div>`;
-  html += `<div class="boardhead"><span></span><span>${who}</span><span class="num">Thru</span><span class="num">To Par</span></div>`;
+  html += `<div class="boardhead matchboard"><span></span><span>${who}</span><span class="num">Thru</span><span class="num">To Par</span></div>`;
   data.rows.forEach((r, i) => {
     const name = data.format === 'scramble' ? r.color
       : data.format === 'singles' ? r.name
       : r.players.map(p => p.name).join(' & ');
     const color = r.color;
-    const faces = data.format === 'scramble'
-      ? `<span class="swatch" style="background:${teamHex(color)}"></span>`
-      : `<span class="avatar-stack">${(r.players || [{ name: r.name }]).map(pl => avatarHtml(pl.name, color)).join('')}</span>`;
-    html += `<details class="boardrow"><summary><span class="rank">${i + 1}</span>`
+    const faces = `<span class="avatar-stack">${(r.players || [{ name: r.name }]).map(pl => avatarHtml(pl.name, color, 'sm')).join('')}</span>`;
+    html += `<details class="boardrow matchboard"><summary><span class="rank">${i + 1}</span>`
       + `<span class="bname">${faces}<span class="t">${esc(name)}</span></span>`
       + `<span class="num">${r.thru || '–'}</span>`
       + `<span class="num ${toParClass(r.toPar)}">${fmtToPar(r.toPar)}</span></summary>`
@@ -1250,19 +1249,23 @@ async function renderSchedule() {
       base = 'Dye'; // singles are on Dye; pairings get seeded Saturday PM
     }
     const course = base === 'TBD' ? 'TBD' : (nine ? `${base} ${nine}` : base);
-    // Players in the matchup: plain names, bookended by one color bar
-    // per team on the outside edges.
-    // Same pill as Match Center (.swatch: 10px wide, centered on the names).
-    const bar = (hex) => `<span class="swatch" style="background:${hex}"></span>`;
-    const wrap = (inner, leftHex, rightHex) => `<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px">${bar(leftHex)}<div>${inner}</div>${rightHex ? bar(rightHex) : ''}</div>`;
+    // Players in the matchup: two clean columns, one player per row,
+    // headshot + full name, VS in the middle. Scramble: all four heads
+    // in a 2x2 grid under the team color.
+    const playerRow = (x, color, align) => `<div class="sched-player ${align || ''}">${avatarHtml(x.name, color)}<b>${esc(x.name)}</b></div>`;
     let players = '';
     if (p) {
       if (m.format === 'scramble') {
-        const names = (p.players || []).map(x => `<span class="sched-names">${avatarHtml(x.name, p.team && p.team.color, 'sm')}<b>${esc(x.name)}</b></span>`).join(' ');
-        players = wrap(names, teamHex(p.team && p.team.color), null);
+        players = `<div class="sched-scramble">
+          <div class="sched-team" style="color:${teamHex(p.team && p.team.color)}">${esc((p.team && p.team.color) || '')}</div>
+          <div class="sched-grid">${(p.players || []).map(x => playerRow(x, p.team && p.team.color)).join('')}</div>
+        </div>`;
       } else if (p.sideA && p.sideB) {
-        const names = (s) => (s.players || []).map(x => `<span class="sched-names">${avatarHtml(x.name, s.color, 'sm')}<b>${esc(x.name)}</b></span>`).join(' &amp; ');
-        players = wrap(`${names(p.sideA)} vs ${names(p.sideB)}`, teamHex(p.sideA.color), teamHex(p.sideB.color));
+        players = `<div class="sched-vs">
+          <div class="sched-side">${(p.sideA.players || []).map(x => playerRow(x, p.sideA.color)).join('')}</div>
+          <div class="vsbadge">VS</div>
+          <div class="sched-side right">${(p.sideB.players || []).map(x => playerRow(x, p.sideB.color, 'right')).join('')}</div>
+        </div>`;
       }
     }
     // Singles (M6/M7) before pairings are seeded: show the player's own
@@ -1278,7 +1281,7 @@ async function renderSchedule() {
           else if (op.sideA && op.sideB) myColor = (op.sideA.players || []).some(x => x.own) ? op.sideA.color : op.sideB.color;
           if (myColor) break;
         }
-        players = wrap(`<span style="font-weight:700">${esc(myName)}</span> vs TBD`, teamHex(myColor), null);
+        players = `<div class="sched-vs"><div class="sched-side">${playerRow({ name: myName }, myColor)}</div><div class="vsbadge">VS</div><div class="sched-side right"><div class="sched-player right"><b>TBD</b></div></div></div>`;
       }
     }
     // Info line: time (or "Following … 9") and the course on one line —
