@@ -646,11 +646,11 @@ body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px
 
 /* Win Probability panel inside the tapped team's expanded standings
    row (Dec 26, 2026) — dark standings style, team-color bar. */
-.teamwp { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px 12px 11px; margin:2px 0 11px; }
+.teamwp { padding:2px 2px 0; margin:0 0 10px; }
 .teamwp-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 .teamwp-label { font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#9fb2d4; }
-.teamwp-pct { font-weight:900; font-size:30px; line-height:1; font-variant-numeric:tabular-nums; }
-.teamwp-bar { height:10px; background:rgba(255,255,255,.14); border-radius:999px; overflow:hidden; margin:8px 0 10px; }
+.teamwp-pct { font-weight:800; font-size:17px; line-height:1; font-variant-numeric:tabular-nums; }
+.teamwp-bar { height:5px; background:rgba(255,255,255,.14); border-radius:999px; overflow:hidden; margin:6px 0 0; }
 .teamwp-bar > span { display:block; height:100%; border-radius:999px; transition:width .4s ease; }
 .teamwp-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
 .teamwp-grid b { display:block; font-size:16px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums; }
