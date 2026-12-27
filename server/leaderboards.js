@@ -292,6 +292,40 @@ function scrambleLadder(fieldSize, maxFieldSize) {
 }
 
 /**
+ * Win probability (Dec 26, 2026) — transparent softmax model.
+ * Input rows: { total, remaining, hcpTotal } where remaining = points
+ * still available to that team (unfinished pairings + scramble max +
+ * ungenerated singles). Expected finish = total + half of remaining;
+ * spread widens with sqrt(remaining). Pre-tournament seed: slight edge
+ * to lower team handicap total, fading as points are decided.
+ * Eliminated teams (can't reach the leader) get 0; a clinched team
+ * gets 100; finished tournament splits 100 among tied winners.
+ */
+function winProbabilities(rows) {
+  if (!rows.length) return [];
+  const leader = Math.max(...rows.map(r => r.total));
+  const allDone = rows.every(r => !(r.remaining > 0));
+  if (allDone) {
+    const winners = rows.filter(r => r.total === leader).length;
+    return rows.map(r => r.total === leader ? 100 / winners : 0);
+  }
+  const clinched = rows.find(r => rows.every(o => o === r || r.total > o.total + (o.remaining || 0)));
+  if (clinched) return rows.map(r => r === clinched ? 100 : 0);
+  const avgRem = rows.reduce((a, r) => a + (r.remaining || 0), 0) / rows.length;
+  const avgHcp = rows.reduce((a, r) => a + (r.hcpTotal || 0), 0) / rows.length;
+  const temp = Math.max(0.4, 0.62 * Math.sqrt(avgRem));
+  const seedFade = Math.min(1, avgRem / 19);
+  const weights = rows.map(r => {
+    if (r.total + (r.remaining || 0) < leader) return 0; // eliminated
+    const expected = r.total + 0.5 * (r.remaining || 0);
+    const seed = -0.012 * ((r.hcpTotal || avgHcp) - avgHcp) * seedFade;
+    return Math.exp(expected / temp + seed);
+  });
+  const sum = weights.reduce((a, w) => a + w, 0) || 1;
+  return weights.map(w => 100 * w / sum);
+}
+
+/**
  * Master scoreboard for a tournament.
  * Returns { teams: [{ teamId, color, place, back, total, holesDiff,
  *   holesWon, holesLost, matches: {1:{mp},...,3:{pts},...} }] }
@@ -318,14 +352,25 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
       || String(a.name).localeCompare(String(b.name)));
   }
 
+  const hcpByTeam = new Map();
+  for (const p of getPlayers(tournamentId)) {
+    hcpByTeam.set(p.team_id, (hcpByTeam.get(p.team_id) || 0) + (p.ghin_index || 0));
+  }
   const rows = teams.map(t => ({
     teamId: t.id, color: t.color, total: 0, holesDiff: 0, holesWon: 0, holesLost: 0,
     matches: {}, members: membersByTeam.get(t.id) || [],
+    remaining: 0, hcpTotal: hcpByTeam.get(t.id) || 0,
   }));
   const rowByTeam = new Map(rows.map(r => [r.teamId, r]));
 
   for (const m of matches) {
     const pairings = getPairings(m.id);
+    if (!pairings.length) {
+      // Ungenerated match (singles before seeding): full points remain.
+      const maxPts = m.format === 'singles' ? 4 : m.format === 'scramble' ? 3 : 2;
+      for (const row of rows) row.remaining += maxPts;
+      continue;
+    }
     if (m.format === 'scramble') {
       // Per-course points, from the equal-average ladder (the stored
       // per-course points_scale is superseded by the computed ladder).
@@ -343,6 +388,10 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
           ? projectedScramblePoints(entries, scale)
           : S.scrambleCoursePoints(entries, scale);
         const startedByTeam = new Map(entries.map(e => [e.teamId, e.thru > 0]));
+        for (const e of entries) {
+          const row = rowByTeam.get(e.teamId);
+          if (row && !e.complete) row.remaining += scale[0] || 0;
+        }
         for (const [teamId, points] of pts) {
           const row = rowByTeam.get(teamId);
           if (row) {
@@ -361,6 +410,12 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
         // all-square splits 0.5–0.5. Pairings with no completed holes yet
         // project nothing.
         let mpA = ev.mpA, mpB = ev.mpB;
+        if (!ev.final) {
+          const rA = rowByTeam.get(p.side_a_team_id);
+          const rB = rowByTeam.get(p.side_b_team_id);
+          if (rA) rA.remaining += 1;
+          if (rB) rB.remaining += 1;
+        }
         if (projected && mpA == null && ev.through > 0) {
           if (ev.leader === 'A') { mpA = 1; mpB = 0; }
           else if (ev.leader === 'B') { mpA = 0; mpB = 1; }
@@ -403,6 +458,8 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
     r.place = i + 1;
     r.back = leader - r.total;
   });
+  const probs = winProbabilities(rows);
+  rows.forEach((r, i) => { r.winProb = Math.round(probs[i] * 10) / 10; });
   return { teams: rows };
 }
 
@@ -1122,6 +1179,7 @@ module.exports = {
   computeTicketBoard,
   computeTiebreakerBoard,
   scrambleLadder,
+  winProbabilities,
   nineLabel,
   computeScoreExport,
   scoreExportCSV,
