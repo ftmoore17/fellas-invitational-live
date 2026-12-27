@@ -41,8 +41,9 @@ const HEADSHOTS = {
 
 /* Player cards (Dec 26, 2026): full name, team/tier/index fallback from
    seed+sheet (live /api/players overrides), championship years verified
-   from Past Champions. Years played: no source in either spreadsheet
-   (Rookie column blank), so it is not shown rather than invented. */
+   from Past Champions. College filled only where verified in the
+   Dec 26, 2026 LinkedIn sweep log (COLLEGES); hometown / years played
+   have no source yet. All three show — placeholders until filled. */
 const PLAYER_INFO = {
   'Bradley':['Bradley Bylenga','Orange','A',5.0,[]],'Mercer':['Mercer Heath','Orange','B',7.3,[]],'Trice':['Trice Moore','Orange','C',11.1,[2022,2024]],'Will M':['Will Myers','Orange','D',16.6,[]],
   'James':['James McKenna','Green','A',6.8,[2026]],'William L':['William Love','Green','B',6.8,[2026]],'Trevor':['Trevor Timmons','Green','C',10.0,[2026]],'Kyle':['Kyle Duffy','Green','D',12.7,[2020,2023,2026]],
@@ -55,6 +56,16 @@ const PLAYER_INFO = {
   'Cason':['Cason Wells','Teal','A',5.3,[]],'Michael':['Michael Spiers','Teal','B',9.4,[]],'Aaron':['Aaron Stevens','Teal','C',9.9,[]],'Ned':['Ned Ukrop','Teal','D',17.3,[]],
   'Churchill':['Churchill Young','Coral','A',1.0,[]],'Reid':['Reid Farber','Coral','B',9.1,[]],'Walker P':['Walker Patrick','Coral','C',10.6,[2023,2025]],'Robert':['Robert James','Coral','D',17.5,[]],
 };
+/* Fill in as Trice provides them, keyed by roster name. Colleges below
+   are the only ones explicitly verified in the sweep log; do not guess. */
+const COLLEGES = {
+  'Trice': 'Clemson', 'Bradley': 'Clemson', 'Sharp': 'Clemson',
+  'Grier': 'Clemson', 'Michael': 'Clemson', 'Banks': 'South Carolina',
+  'Reid': 'UNC',
+};
+const HOMETOWNS = {};
+const ROOKIE_YEARS = {};
+const BEST_FINISH = {}; // champions auto-show 1st
 let playerLiveCache = null;
 async function openPlayerCard(name) {
   const info = PLAYER_INFO[name];
@@ -77,13 +88,15 @@ async function openPlayerCard(name) {
       ${src ? `<img class="pc-photo" style="border-color:${hex}" src="${src}" alt="${esc(full)}">`
             : `<div class="pc-photo pc-placeholder" style="border-color:${hex};background:${hex}22;color:${hex}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></div>`}
       <div class="pc-name">${esc(full)}${titles.length ? ' ' + '<img class="pc-trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(titles.length) : ''}</div>
-      <div class="pc-team" style="color:${hex}">${esc(team)} Team</div>
+      <div class="pc-team" style="color:${hex}">${esc(team)} Team · Tier ${esc(tier)}</div>
       <div class="pc-stats">
         <div><b>${esc(tier)}</b><span>Tier</span></div>
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
       <div class="pc-titles">${titles.length ? 'Champion: ' + titles.join(' · ') : 'No championships yet'}</div>
+      <div class="pc-meta">College: ${esc(COLLEGES[name] || '—')}</div>
+      <div class="pc-meta">Hometown: ${esc(HOMETOWNS[name] || '—')} · Rookie Year: ${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')} · Best Finish: ${esc(BEST_FINISH[name] || (titles.length ? '1st' : '—'))}</div>
     </div>`;
   document.body.appendChild(wrap);
   wrap.querySelectorAll('[data-pc-close]').forEach(el => el.onclick = closePlayerCard);
@@ -415,6 +428,7 @@ async function renderStandings() {
         </tr>`).join('')}
       </tbody>
     </table></div>
+    ${winProbHtml(data.teams)}
     <div class="legend">${proj ? 'Projected — Every match scored as it stands right now.<br>' : ''}Win = 1 pt · Tie = 0.5 pt${prizeLegend()}</div>`;
 
   $$('#lb-standings .lbmode .mpill').forEach(b => b.onclick = () => {
@@ -431,6 +445,26 @@ async function renderStandings() {
     state.lbTeam = state.lbTeam === id ? null : id;
     $$('#lb-standings tr.teamdetail').forEach(r => { r.hidden = Number(r.dataset.team) !== state.lbTeam; });
   });
+}
+
+/* Win Probability bars under the standings (Dec 26, 2026). Server
+   computes winProb from points, points remaining, and a slight
+   pre-tournament handicap seed; see winProbabilities in leaderboards. */
+function winProbHtml(teams) {
+  if (!teams || !teams.some(t => t.winProb != null)) return '';
+  const rows = [...teams].sort((a, b) => (b.winProb || 0) - (a.winProb || 0));
+  return `<div class="winprob">
+    <div class="winprob-title">Win Probability</div>
+    ${rows.map(t => {
+      const pct = t.winProb || 0;
+      const label = pct > 0 && pct < 0.1 ? '<0.1%' : pct.toFixed(1) + '%';
+      return `<div class="winprob-row">
+        <span class="winprob-team" style="color:${teamHex(t.color)}">${esc(t.color)}</span>
+        <span class="winprob-bar"><span style="width:${Math.min(100, pct)}%;background:${teamHex(t.color)}"></span></span>
+        <span class="winprob-pct">${label}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
 }
 
 /* Prize amount for a Boards header card ("$200"), shown in gold at the
