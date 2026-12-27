@@ -292,35 +292,146 @@ function scrambleLadder(fieldSize, maxFieldSize) {
 }
 
 /**
- * Win probability (Dec 26, 2026) — transparent softmax model.
- * Input rows: { total, remaining, hcpTotal } where remaining = points
- * still available to that team (unfinished pairings + scramble max +
- * ungenerated singles). Expected finish = total + half of remaining;
- * spread widens with sqrt(remaining). Pre-tournament seed: slight edge
- * to lower team handicap total, fading as points are decided.
- * Eliminated teams (can't reach the leader) get 0; a clinched team
- * gets 100; finished tournament splits 100 among tied winners.
+ * Win probability (reworked Dec 26, 2026) — live to the hole, shown
+ * only inside a tapped team's expanded standings row.
+ *
+ * Each team's expected finish is built from the actual live state,
+ * accumulated per pairing in computeMasterLeaderboard (row._wp):
+ *  - Decided pairings (locked or final): points already banked.
+ *  - In-progress pairings: expected points from the current margin
+ *    and holes remaining (pairingExpectedPoints, normal approx).
+ *  - Future pairings: 0.5 expected each; ungenerated singles count
+ *    as 4 future pairings, ungenerated best ball as 2.
+ *  - Scramble: expected ladder points from live score vs par, thru,
+ *    and holes left vs the rest of its course field
+ *    (scrambleExpectedPoints); ungenerated scramble expects the
+ *    ladder average (1.75).
+ * Expected finishes then go through a softmax vs the field whose
+ * temperature comes from the contenders' remaining-points spread
+ * (sqrt of summed per-pairing variances), so the % sharpens as holes
+ * run out. A slight pre-tournament seed favors lower team handicap
+ * totals, fading as points are decided. Eliminated teams (can't
+ * reach the leader's banked points) get 0; a clinched team gets
+ * 100; a finished tournament goes to the winner (holes-differential
+ * tiebreak, split only if still tied).
+ */
+
+/** Standard normal CDF (Abramowitz–Stegun erf approximation). */
+function normCdf(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937
+    + t * (-1.821255978 + t * 1.330274429))));
+  const p = 1 - Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * poly;
+  return x >= 0 ? p : 1 - p;
+}
+
+/**
+ * Expected match points (and their variance) for one undecided
+ * pairing, from this side's current margin (+ = up) and holes left.
+ * Per hole the margin moves +1 / 0 / −1 with roughly 35% / 30% / 35%
+ * (net best ball or singles), so the remaining margin swing is
+ * ~Normal(0, 0.7 · holesLeft). Win = finish up, tie = finish level
+ * (continuity correction at ±0.5). A future pairing is margin 0,
+ * 9 left → 0.5 expected.
+ */
+function pairingExpectedPoints(margin, holesLeft) {
+  if (holesLeft <= 0) {
+    return { exp: margin > 0 ? 1 : margin < 0 ? 0 : 0.5, var: 0 };
+  }
+  const sd = Math.sqrt(0.7 * holesLeft);
+  const pWin = 1 - normCdf((0.5 - margin) / sd);
+  const pLose = normCdf((-0.5 - margin) / sd);
+  const pTie = Math.max(0, 1 - pWin - pLose);
+  const exp = pWin + 0.5 * pTie;
+  return { exp, var: Math.max(0, pWin + 0.25 * pTie - exp * exp) };
+}
+
+/**
+ * Expected scramble ladder points (and variance) per incomplete
+ * entry in one course field. The ladder is linear in finishing
+ * position, so expected points = last-place points + 0.5 × expected
+ * number of field teams beaten. Each team's final score vs par is
+ * projected at the field's live scoring pace over its holes left
+ * (complete cards are fixed); P(beating a team) is a normal approx
+ * on the projected gap, spread widening with both teams' holes
+ * left. Complete entries return exp/var 0 — their banked points are
+ * added by the caller.
+ */
+function scrambleExpectedPoints(entries, scale) {
+  const out = new Map(entries.map(e => [e.teamId, { exp: 0, var: 0 }]));
+  const started = entries.filter(e => e.thru > 0 && e.relPar != null);
+  let pace = started.length
+    ? started.reduce((a, e) => a + e.relPar, 0) / started.reduce((a, e) => a + e.thru, 0)
+    : -0.25;
+  pace = Math.max(-0.6, Math.min(0.1, pace));
+  const proj = entries.map(e => ({
+    teamId: e.teamId,
+    complete: e.complete,
+    holesLeft: e.complete ? 0 : 18 - e.thru,
+    mu: e.complete ? e.relPar
+      : e.thru > 0 && e.relPar != null ? e.relPar + pace * (18 - e.thru)
+      : pace * 18,
+  }));
+  const ladderAvg = scale.reduce((a, v) => a + v, 0) / scale.length;
+  const ladderVar = scale.reduce((a, v) => a + (v - ladderAvg) ** 2, 0) / scale.length;
+  for (const me of proj) {
+    if (me.complete) continue;
+    let beaten = 0, varSum = 0;
+    for (const other of proj) {
+      if (other === me) continue;
+      const sd = 0.6 * Math.sqrt(me.holesLeft + other.holesLeft);
+      const p = sd > 0 ? normCdf((other.mu - me.mu) / sd) : (me.mu < other.mu ? 1 : 0.5);
+      beaten += p;
+      varSum += p * (1 - p);
+    }
+    const exp = Math.max(scale[scale.length - 1],
+      Math.min(scale[0], scale[scale.length - 1] + 0.5 * beaten));
+    // ×2: beaten-count outcomes are positively correlated through
+    // this team's own final score; calibrated so an unstarted field
+    // lands near the ladder's own variance.
+    const varr = Math.min(ladderVar * 1.2, 0.25 * varSum * 2);
+    out.set(me.teamId, { exp, var: varr });
+  }
+  return out;
+}
+
+/**
+ * Softmax win % vs the field from each row's live _wp accumulator
+ * ({ actual, expAdd, varAdd, maxAdd }); rows without one fall back
+ * to { total, remaining } with half of remaining expected.
  */
 function winProbabilities(rows) {
   if (!rows.length) return [];
-  const leader = Math.max(...rows.map(r => r.total));
-  const allDone = rows.every(r => !(r.remaining > 0));
-  if (allDone) {
-    const winners = rows.filter(r => r.total === leader).length;
-    return rows.map(r => r.total === leader ? 100 / winners : 0);
-  }
-  const clinched = rows.find(r => rows.every(o => o === r || r.total > o.total + (o.remaining || 0)));
-  if (clinched) return rows.map(r => r === clinched ? 100 : 0);
-  const avgRem = rows.reduce((a, r) => a + (r.remaining || 0), 0) / rows.length;
-  const avgHcp = rows.reduce((a, r) => a + (r.hcpTotal || 0), 0) / rows.length;
-  const temp = Math.max(0.4, 0.62 * Math.sqrt(avgRem));
-  const seedFade = Math.min(1, avgRem / 19);
-  const weights = rows.map(r => {
-    if (r.total + (r.remaining || 0) < leader) return 0; // eliminated
-    const expected = r.total + 0.5 * (r.remaining || 0);
-    const seed = -0.012 * ((r.hcpTotal || avgHcp) - avgHcp) * seedFade;
-    return Math.exp(expected / temp + seed);
+  const norm = rows.map(r => r._wp ? {
+    actual: r._wp.actual, mu: r._wp.actual + r._wp.expAdd,
+    sd: Math.sqrt(r._wp.varAdd), maxAdd: r._wp.maxAdd,
+  } : {
+    actual: r.total, mu: r.total + 0.5 * (r.remaining || 0),
+    sd: Math.sqrt(0.21 * (r.remaining || 0)), maxAdd: r.remaining || 0,
   });
+  const leader = Math.max(...norm.map(n => n.actual));
+  if (norm.every(n => !(n.maxAdd > 0))) {
+    const tied = rows.filter((r, i) => norm[i].actual === leader);
+    const bestDiff = Math.max(...tied.map(r => r.holesDiff || 0));
+    const winners = tied.filter(r => (r.holesDiff || 0) === bestDiff);
+    return rows.map(r => winners.includes(r) ? 100 / winners.length : 0);
+  }
+  const clinched = norm.findIndex(n =>
+    norm.every((o, j) => norm[j] === n || n.actual > o.actual + o.maxAdd));
+  if (clinched >= 0) return rows.map((r, i) => i === clinched ? 100 : 0);
+  const alive = norm.filter(n => n.actual + n.maxAdd >= leader);
+  const avgSd = alive.reduce((a, n) => a + n.sd, 0) / alive.length;
+  const temp = Math.max(0.35, 0.85 * avgSd);
+  const avgMax = norm.reduce((a, n) => a + n.maxAdd, 0) / norm.length;
+  const avgHcp = rows.reduce((a, r) => a + (r.hcpTotal || 0), 0) / rows.length;
+  const seedFade = Math.min(1, avgMax / 19);
+  const logits = norm.map((n, i) => {
+    if (n.actual + n.maxAdd < leader) return null; // eliminated
+    const seed = -0.012 * ((rows[i].hcpTotal || avgHcp) - avgHcp) * seedFade;
+    return n.mu / temp + seed;
+  });
+  const top = Math.max(...logits.filter(v => v != null));
+  const weights = logits.map(v => v == null ? 0 : Math.exp(v - top));
   const sum = weights.reduce((a, w) => a + w, 0) || 1;
   return weights.map(w => 100 * w / sum);
 }
@@ -360,15 +471,38 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
     teamId: t.id, color: t.color, total: 0, holesDiff: 0, holesWon: 0, holesLost: 0,
     matches: {}, members: membersByTeam.get(t.id) || [],
     remaining: 0, hcpTotal: hcpByTeam.get(t.id) || 0,
+    // Live win-probability accumulator (see winProbabilities). actual =
+    // banked points only (decided pairings + complete scramble), kept
+    // separate from row.total so the Projected view can't double-count
+    // in-progress matches. Stripped before returning.
+    _wp: {
+      actual: 0, expAdd: 0, varAdd: 0, maxAdd: 0, holesLeft: 0,
+      live: 0, won: 0, lost: 0, tied: 0, future: 0, liveMatches: {},
+    },
   }));
+  const wpLiveLine = (row, matchNo, text) => {
+    (row._wp.liveMatches[matchNo] || (row._wp.liveMatches[matchNo] = [])).push(text);
+  };
   const rowByTeam = new Map(rows.map(r => [r.teamId, r]));
 
   for (const m of matches) {
     const pairings = getPairings(m.id);
     if (!pairings.length) {
-      // Ungenerated match (singles before seeding): full points remain.
-      const maxPts = m.format === 'singles' ? 4 : m.format === 'scramble' ? 3 : 2;
-      for (const row of rows) row.remaining += maxPts;
+      // Ungenerated match (singles before seeding): every unit is a
+      // future pairing — singles 4 per team, best ball 2, scramble
+      // one ladder card expecting the ladder average.
+      for (const row of rows) {
+        const wp = row._wp;
+        if (m.format === 'scramble') {
+          wp.expAdd += 1.75; wp.varAdd += 0.73; wp.maxAdd += 3;
+          wp.holesLeft += 18; wp.future += 1;
+        } else {
+          const units = m.format === 'singles' ? 4 : 2;
+          const e = pairingExpectedPoints(0, 9);
+          wp.expAdd += units * e.exp; wp.varAdd += units * e.var;
+          wp.maxAdd += units; wp.holesLeft += units * 9; wp.future += units;
+        }
+      }
       continue;
     }
     if (m.format === 'scramble') {
@@ -388,9 +522,31 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
           ? projectedScramblePoints(entries, scale)
           : S.scrambleCoursePoints(entries, scale);
         const startedByTeam = new Map(entries.map(e => [e.teamId, e.thru > 0]));
+        // Win probability: complete cards bank their ladder points;
+        // incomplete cards expect points from their live score/thru
+        // vs the field (scrambleExpectedPoints).
+        const banked = S.scrambleCoursePoints(entries, scale);
+        const expected = scrambleExpectedPoints(entries, scale);
         for (const e of entries) {
           const row = rowByTeam.get(e.teamId);
-          if (row && !e.complete) row.remaining += scale[0] || 0;
+          if (!row) continue;
+          const wp = row._wp;
+          if (e.complete) {
+            wp.actual += banked.get(e.teamId) || 0;
+          } else {
+            const x = expected.get(e.teamId) || { exp: 0, var: 0 };
+            wp.expAdd += x.exp; wp.varAdd += x.var;
+            wp.maxAdd += scale[0] || 0;
+            wp.holesLeft += 18 - e.thru;
+            if (e.thru > 0) {
+              wp.live += 1;
+              const rel = e.relPar == null ? 'E'
+                : e.relPar === 0 ? 'E' : e.relPar > 0 ? `+${e.relPar}` : `${e.relPar}`;
+              wpLiveLine(row, m.match_no, `${rel} thru ${e.thru}`);
+            } else {
+              wp.future += 1;
+            }
+          }
         }
         for (const [teamId, points] of pts) {
           const row = rowByTeam.get(teamId);
@@ -410,11 +566,37 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
         // all-square splits 0.5–0.5. Pairings with no completed holes yet
         // project nothing.
         let mpA = ev.mpA, mpB = ev.mpB;
-        if (!ev.final) {
-          const rA = rowByTeam.get(p.side_a_team_id);
-          const rB = rowByTeam.get(p.side_b_team_id);
-          if (rA) rA.remaining += 1;
-          if (rB) rB.remaining += 1;
+        // Win probability, live to the hole: decided pairings (locked
+        // or final, ev.winner set) bank their points; undecided ones
+        // expect points from the current margin + holes remaining.
+        // Margin from holes won/lost — equal to the live match margin
+        // while undecided (the locked margin only exists once decided).
+        const played = ev.holes.filter(h => h.winner != null).length;
+        const marginA = ev.holesWonA - ev.holesWonB;
+        for (const [side, teamId, mp] of [['A', p.side_a_team_id, ev.mpA], ['B', p.side_b_team_id, ev.mpB]]) {
+          const row = teamId && rowByTeam.get(teamId);
+          if (!row) continue;
+          const wp = row._wp;
+          if (ev.winner) {
+            wp.actual += mp || 0;
+            if (mp === 1) wp.won += 1;
+            else if (mp === 0.5) wp.tied += 1;
+            else wp.lost += 1;
+          } else {
+            const margin = side === 'A' ? marginA : -marginA;
+            const holesLeft = ev.holes.length - played;
+            const e = pairingExpectedPoints(margin, holesLeft);
+            wp.expAdd += e.exp; wp.varAdd += e.var;
+            wp.maxAdd += 1; wp.holesLeft += holesLeft;
+            if (played > 0) {
+              wp.live += 1;
+              wpLiveLine(row, m.match_no, margin === 0
+                ? `A/S thru ${played}`
+                : `${Math.abs(margin)} ${margin > 0 ? 'Up' : 'Down'} thru ${played}`);
+            } else {
+              wp.future += 1;
+            }
+          }
         }
         if (projected && mpA == null && ev.through > 0) {
           if (ev.leader === 'A') { mpA = 1; mpB = 0; }
@@ -459,7 +641,26 @@ function computeMasterLeaderboard(tournamentId, opts = {}) {
     r.back = leader - r.total;
   });
   const probs = winProbabilities(rows);
-  rows.forEach((r, i) => { r.winProb = Math.round(probs[i] * 10) / 10; });
+  rows.forEach((r, i) => {
+    const wp = r._wp;
+    r.remaining = wp.maxAdd;
+    r.winProb = Math.round(probs[i] * 10) / 10;
+    // Breakdown for the tapped team's expanded row (only that team
+    // shows it). currentPts is banked points; projectedPts is the
+    // expected final total the % is built on.
+    r.winProbDetail = {
+      pct: r.winProb,
+      currentPts: wp.actual,
+      projectedPts: Math.round((wp.actual + wp.expAdd) * 10) / 10,
+      maxPts: wp.actual + wp.maxAdd,
+      live: wp.live, won: wp.won, lost: wp.lost, tied: wp.tied,
+      future: wp.future, holesLeft: wp.holesLeft,
+      liveMatches: Object.keys(wp.liveMatches)
+        .map(Number).sort((a, b) => a - b)
+        .map(matchNo => ({ matchNo, statuses: wp.liveMatches[matchNo] })),
+    };
+    delete r._wp;
+  });
   return { teams: rows };
 }
 
@@ -1180,6 +1381,8 @@ module.exports = {
   computeTiebreakerBoard,
   scrambleLadder,
   winProbabilities,
+  pairingExpectedPoints,
+  scrambleExpectedPoints,
   nineLabel,
   computeScoreExport,
   scoreExportCSV,
