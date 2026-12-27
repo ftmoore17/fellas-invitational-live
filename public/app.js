@@ -91,7 +91,7 @@ async function openPlayerCard(name) {
       <div class="pc-name">${esc(full)}${titles.length ? ' ' + '<img class="pc-trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(titles.length) : ''}</div>
       <div class="pc-team" style="color:${hex}">${esc(team)} Team · ${esc(tier)} Player</div>
       <div class="pc-stats">
-        <div><b>${esc(tier)} Player</b><span>&nbsp;</span></div>
+        <div><b>${esc(tier)}</b><span>Player</span></div>
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
