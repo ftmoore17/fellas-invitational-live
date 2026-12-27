@@ -1053,7 +1053,7 @@ async function renderBoards() {
   el.innerHTML = `
     <div class="pillrow" id="board-tabs">
       <button class="mpill ${b.view === 'match' ? 'active' : ''}" data-v="match">Match Low Net</button>
-      <button class="mpill ${b.view === 'weekend' ? 'active' : ''}" data-v="weekend">Weekend Sandbagger's Slug</button>
+      <button class="mpill ${b.view === 'weekend' ? 'active' : ''}" data-v="weekend">Weekend Low Net</button>
       <button class="mpill ${b.view === 'tickets' ? 'active' : ''}" data-v="tickets">Raffle Tickets</button>
       <button class="mpill ${b.view === 'tiebreaker' ? 'active' : ''}" data-v="tiebreaker">Tiebreaker</button>
     </div>
@@ -1243,7 +1243,7 @@ async function renderWeekendBoard() {
   let data;
   try { data = await api(`/api/boards/weekend${tier}`); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
-  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Sandbagger's Slug ${state.boards.tier === 'ALL' ? '' : '· ' + esc(state.boards.tier) + ' Player'}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
+  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Low Net ${state.boards.tier === 'ALL' ? '' : '· ' + esc(state.boards.tier) + ' Player'}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
   html += `<div class="boardhead"><span></span><span>Player</span><span class="num">Thru</span><span class="num">Net</span><span class="num">To Par</span></div>`;
   data.rows.forEach((r, i) => {
     html += `<details class="boardrow" data-pid="${r.playerId}"${state.boards.weekendPlayer === r.playerId ? ' open' : ''}><summary><span class="rank">${i + 1}</span>`
@@ -1746,7 +1746,7 @@ async function adminPrizes() {
   try { t = await api('/api/tournament'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const p = t.prizes || {};
-  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Sandbagger's Slug"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Low Net by Player Tier (each)']];
+  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Low Net"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Low Net by Player Tier (each)']];
   el.innerHTML = `<div class="card"><h2>Prize Settings</h2><div class="sub">Updates the scoreboard legend and boards immediately.</div>
     ${fields.map(([k, l]) => `<label class="f">${l} ($)</label><input data-pk="${k}" type="number" value="${p[k] == null ? '' : p[k]}">`).join('')}
     <label class="f">MVP Award</label><input data-pk="mvpPutter" value="${esc(p.mvpPutter || '')}">
