@@ -63,7 +63,7 @@ const COLLEGES = {
   'Grier': 'Clemson', 'Michael': 'Clemson', 'Banks': 'South Carolina',
   'Reid': 'UNC',
 };
-const HOMETOWNS = { 'Trice': 'Richmond' };
+const HOMETOWNS = { 'Trice': 'Richmond, VA' };
 const ROOKIE_YEARS = { 'Trice': 2020 };
 const BEST_FINISH = {}; // roster name -> ['2nd',[2024]] ; champions auto-show 1st (years)
 const SANDBAGGERS_SLUG = { 'Preston': [2022] }; // roster name -> [years won individual low net]
@@ -95,7 +95,7 @@ async function openPlayerCard(name) {
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
-      ${titles.length ? `<div class="pc-titles"><span>Champion</span><b>${esc(titles.join(' · '))}</b></div>` : ''}
+      ${titles.length ? `<div class="pc-titles"><span>Fellas Champion</span><b>${esc(titles.join(' · '))}</b></div>` : ''}
       ${(SANDBAGGERS_SLUG[name]||[]).length ? `<div class="pc-titles"><span>Sandbagger's Slug</span><b>${esc(SANDBAGGERS_SLUG[name].join(' · '))}</b></div>` : ''}
       <div class="pc-rows">
         <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
