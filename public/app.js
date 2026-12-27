@@ -1102,7 +1102,7 @@ async function renderTicketsBoard() {
   try { data = await api('/api/boards/tickets'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const rows = data.rows.filter(r => r.thru > 0);
-  let html = `<div class="card"><div class="boardtitle"><h2>Raffle Tickets</h2></div><div class="boardsubrow"><div class="sub">Net Birdie 1 · Gross Birdie 2 · Net Eagle 3 · Gross Eagle 5 · Net Albatross 6 · Each hole counts once, for its best score.</div><div class="sub">Raffle prizes: $300 · $200 · $100</div></div></div>`;
+  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Raffle Tickets</h2></div><div class="sub">Net Birdie 1 · Gross Birdie 2 · Net Eagle 3 · Gross Eagle 5 · Net Albatross 6 · Each hole counts once, for its best score.</div></div><span class="prizetitle raffleprizes">$300<br>$200<br>$100</span></div>`;
   if (!rows.length) {
     html += `<div class="card center tiny">No scores yet.</div>`;
   } else {
