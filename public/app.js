@@ -96,12 +96,12 @@ async function openPlayerCard(name) {
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
       ${titles.length ? `<div class="pc-titles"><span>Champion</span><b>${esc(titles.join(' · '))}</b></div>` : ''}
+      ${(SANDBAGGERS_SLUG[name]||[]).length ? `<div class="pc-titles"><span>Sandbagger's Slug</span><b>${esc(SANDBAGGERS_SLUG[name].join(' · '))}</b></div>` : ''}
       <div class="pc-rows">
         <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
         <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
         <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + ' (' + BEST_FINISH[name][1].join(', ') + ')' : (titles.length ? '1st (' + titles.join(', ') + ')' : '—'))}</b></div>
-        <div class="pc-row"><span>Sandbagger's Slug</span><b>${(SANDBAGGERS_SLUG[name]||[]).length ? esc((SANDBAGGERS_SLUG[name]).length + '× · ' + SANDBAGGERS_SLUG[name].join(' · ')) : '—'}</b></div>
       </div>
     </div>`;
   document.body.appendChild(wrap);
