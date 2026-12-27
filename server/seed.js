@@ -125,13 +125,14 @@ const SCRAMBLE = [
 const SCRAMBLE_SCALES = { Norman: [6, 5, 4, 3, 2, 1], Fazio: [6, 5, 4, 3] };
 
 const PRIZES = {
-  first: 4000, second: 800,
-  weekendLowNet: 200,
+  first: 4000, second: 1000,
+  weekendLowNet: 300,
   matchLowNet: 200,          // each of M1/2/4/5
   scrambleLowNet: 200,       // M3 overall
   singlesLowNet: 100,        // each of M6/7
   tierLowNet: 100,           // each tier A/B/C/D
-  mvpPutter: 'The Fellas MVP Putter',
+  raffle1: 300, raffle2: 200, raffle3: 100,
+  mvpPutter: 'Bylenga Custom Putter',
 };
 
 // ------------------------------------------------------------------ seeding
