@@ -430,7 +430,7 @@ async function renderStandings() {
           <td class="total">${fmtPts(t.total)}</td>
         </tr>
         <tr class="teamdetail" data-team="${t.teamId}"${state.lbTeam === t.teamId ? '' : ' hidden'}>
-          <td colspan="9">${teamWinProbHtml(t)}<div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
+          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div>${teamWinProbHtml(t)}</td>
         </tr>`).join('')}
       </tbody>
     </table></div>
@@ -473,13 +473,6 @@ function teamWinProbHtml(t) {
       <span class="teamwp-pct" style="color:${hex}">${label}</span>
     </div>
     <div class="teamwp-bar"><span style="width:${Math.min(100, pct)}%;background:${hex}"></span></div>
-    <div class="teamwp-grid">
-      <div><b>${fmtPts(d.currentPts)}</b><span>Current pts</span></div>
-      <div><b>${fmtPts(d.projectedPts)}</b><span>Projected final</span></div>
-      <div><b>${d.live} live</b><span>${d.won} won · ${d.lost} lost${d.tied ? ` · ${d.tied} tied` : ''} · ${d.future} to play</span></div>
-      <div><b>${d.holesLeft}</b><span>Team holes left</span></div>
-    </div>
-    ${liveLines}
   </div>`;
 }
 
