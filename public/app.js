@@ -89,9 +89,9 @@ async function openPlayerCard(name) {
       ${src ? `<img class="pc-photo" style="border-color:${hex}" src="${src}" alt="${esc(full)}">`
             : `<div class="pc-photo pc-placeholder" style="border-color:${hex};background:${hex}22;color:${hex}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></div>`}
       <div class="pc-name">${esc(full)}${titles.length ? ' ' + '<img class="pc-trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(titles.length) : ''}</div>
-      <div class="pc-team" style="color:${hex}">${esc(team)} Team · ${esc(tier)} Player</div>
+      <div class="pc-team" style="color:${hex}">${esc(team)} Team · Tier ${esc(tier)}</div>
       <div class="pc-stats">
-        <div><b>${esc(tier)}</b><span>Player</span></div>
+        <div><b>${esc(tier)}</b><span>Tier</span></div>
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
@@ -236,7 +236,7 @@ async function renderPlayerClaim() {
         <div class="prow" data-id="${p.id}" data-name="${esc(p.name)}">
           ${avatarHtml(p.name, p.team, 'lg')}
           <span class="pname">${esc(p.name)}</span>
-          <span class="pmeta">${esc(p.team || '')} · ${esc(p.tier || '–')} Player</span>
+          <span class="pmeta">${esc(p.team || '')} · Tier ${esc(p.tier || '–')}</span>
         </div>`).join('')}</div>
       <div id="pinzone" class="hidden">
         <div class="tiny mt">PIN for <b id="pinname"></b></div>
@@ -1068,7 +1068,7 @@ async function renderBoards() {
     renderMatchBoard();
   } else if (b.view === 'weekend') {
     sub.innerHTML = `<div class="pillrow">${['ALL', 'A', 'B', 'C', 'D'].map(t =>
-      `<button class="mpill ${b.tier === t ? 'active' : ''}" data-t="${t}">${t === 'ALL' ? 'All' : t + ' Player'}</button>`).join('')}</div>`;
+      `<button class="mpill ${b.tier === t ? 'active' : ''}" data-t="${t}">${t === 'ALL' ? 'All' : 'Tier ' + t}</button>`).join('')}</div>`;
     $$('#board-sub .mpill').forEach(x => x.onclick = () => { state.boards.tier = x.dataset.t; renderBoards(); });
     renderWeekendBoard();
   } else if (b.view === 'tickets') {
@@ -1243,7 +1243,7 @@ async function renderWeekendBoard() {
   let data;
   try { data = await api(`/api/boards/weekend${tier}`); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
-  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Low Net ${state.boards.tier === 'ALL' ? '' : '· ' + esc(state.boards.tier) + ' Player'}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
+  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Low Net ${state.boards.tier === 'ALL' ? '' : '· Tier ' + esc(state.boards.tier)}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
   html += `<div class="boardhead"><span></span><span>Player</span><span class="num">Thru</span><span class="num">Net</span><span class="num">To Par</span></div>`;
   data.rows.forEach((r, i) => {
     html += `<details class="boardrow" data-pid="${r.playerId}"${state.boards.weekendPlayer === r.playerId ? ' open' : ''}><summary><span class="rank">${i + 1}</span>`
@@ -1640,7 +1640,7 @@ async function adminPlayers() {
   el.innerHTML = `<div class="card"><h2>Players & Claim PINs</h2>
     <div class="sub">Text each player their PIN. Tap regenerate to issue a new one.</div>
     ${players.map(p => `
-      <details class="adminrow"><summary>${avatarHtml(p.name, p.team_color, 'sm')} ${esc(p.name)} <span class="tiny">· ${esc(p.team_color || '')} · ${esc(p.tier || '–')} Player · idx ${p.ghin_index}</span></summary>
+      <details class="adminrow"><summary>${avatarHtml(p.name, p.team_color, 'sm')} ${esc(p.name)} <span class="tiny">· ${esc(p.team_color || '')} · Tier ${esc(p.tier || '–')} · idx ${p.ghin_index}</span></summary>
       <div class="body">
         <div class="kv"><span>Claim PIN</span><span class="pin">${esc(p.claim_pin || '—')}</span></div>
         <div class="rowflex mt">
@@ -1746,7 +1746,7 @@ async function adminPrizes() {
   try { t = await api('/api/tournament'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const p = t.prizes || {};
-  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Low Net"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Low Net by Player Tier (each)']];
+  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Low Net"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
   el.innerHTML = `<div class="card"><h2>Prize Settings</h2><div class="sub">Updates the scoreboard legend and boards immediately.</div>
     ${fields.map(([k, l]) => `<label class="f">${l} ($)</label><input data-pk="${k}" type="number" value="${p[k] == null ? '' : p[k]}">`).join('')}
     <label class="f">MVP Award</label><input data-pk="mvpPutter" value="${esc(p.mvpPutter || '')}">
