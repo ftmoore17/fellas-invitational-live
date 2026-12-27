@@ -1102,7 +1102,7 @@ async function renderTicketsBoard() {
   try { data = await api('/api/boards/tickets'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const rows = data.rows.filter(r => r.thru > 0);
-  let html = `<div class="card"><div class="boardtitle"><h2>Raffle Tickets</h2></div><div class="boardsubrow"><div class="sub">Net Birdie 1 · Gross Birdie 2 · Net Eagle 3 · Gross Eagle 5 · Net Albatross 6 · Each hole counts once, for its best score.</div></div></div>`;
+  let html = `<div class="card"><div class="boardtitle"><h2>Raffle Tickets</h2></div><div class="boardsubrow"><div class="sub">Net Birdie 1 · Gross Birdie 2 · Net Eagle 3 · Gross Eagle 5 · Net Albatross 6 · Each hole counts once, for its best score.</div><div class="sub">Raffle prizes: $300 · $200 · $100</div></div></div>`;
   if (!rows.length) {
     html += `<div class="card center tiny">No scores yet.</div>`;
   } else {
@@ -1760,7 +1760,7 @@ async function adminPrizes() {
   try { t = await api('/api/tournament'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const p = t.prizes || {};
-  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Low Net"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
+  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Low Net"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)'], ['raffle1', 'Raffle Winner #1'], ['raffle2', 'Raffle Winner #2'], ['raffle3', 'Raffle Winner #3']];
   el.innerHTML = `<div class="card"><h2>Prize Settings</h2><div class="sub">Updates the scoreboard legend and boards immediately.</div>
     ${fields.map(([k, l]) => `<label class="f">${l} ($)</label><input data-pk="${k}" type="number" value="${p[k] == null ? '' : p[k]}">`).join('')}
     <label class="f">MVP Award</label><input data-pk="mvpPutter" value="${esc(p.mvpPutter || '')}">
