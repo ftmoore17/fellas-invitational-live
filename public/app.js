@@ -430,7 +430,7 @@ async function renderStandings() {
           <td class="total">${fmtPts(t.total)}</td>
         </tr>
         <tr class="teamdetail" data-team="${t.teamId}"${state.lbTeam === t.teamId ? '' : ' hidden'}>
-          <td colspan="9">${teamWinProbHtml(t)}<div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')} Player</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
+          <td colspan="9">${teamWinProbHtml(t)}<div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
