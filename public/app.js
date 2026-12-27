@@ -417,8 +417,8 @@ async function renderStandings() {
       </tr></thead>
       <tbody>
       ${data.teams.map(t => `
-        <tr>
-          <td class="teamcell teamtoggle" data-team="${t.teamId}">
+        <tr class="teamrow teamtoggle" data-team="${t.teamId}">
+          <td class="teamcell" data-team="${t.teamId}">
             <span class="tname"><span class="place">${ordinal(t.place)}</span><span style="display:flex;flex-direction:column;line-height:1.25"><span class="tcolor" style="color:${teamHex(t.color)};font-weight:700">${esc(t.color)}</span><span class="back" style="margin-left:0">${t.back === 0 ? 'Leader' : t.back + ' back'}</span></span></span>
           </td>
           ${matchNos.map(n => {
@@ -445,7 +445,7 @@ async function renderStandings() {
   // member) inline below its row. One team open at a time; tapping the
   // open team closes it. The open team is kept in state.lbTeam so live
   // re-renders keep it open.
-  $$('#lb-standings .teamtoggle').forEach(td => td.onclick = () => {
+  $$('#lb-standings tr.teamrow').forEach(td => td.onclick = () => {
     const id = Number(td.dataset.team);
     state.lbTeam = state.lbTeam === id ? null : id;
     $$('#lb-standings tr.teamdetail').forEach(r => { r.hidden = Number(r.dataset.team) !== state.lbTeam; });
