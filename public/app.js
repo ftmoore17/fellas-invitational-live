@@ -38,16 +38,77 @@ const HEADSHOTS = {
   'William L': '/headshots/william-l6-polo.webp', 'Hunter': '/headshots/hunter6-polo.webp', 'Churchill': '/headshots/churchill12-polo.webp', 'Ned': '/headshots/ned2-polo.webp', 'Doug': '/headshots/doug7-polo.webp', 'Reynolds': '/headshots/reynolds2-polo.webp', 'Thomas': '/headshots/thomas-polo.webp', 'Steven': '/headshots/steven-polo.webp', 'Grier': '/headshots/grier-polo.webp', 'Haigen': '/headshots/haigen3-polo.webp', 'Mercer': '/headshots/mercer7-polo.webp', 'James': '/headshots/james2-polo.webp', 'Trevor': '/headshots/trevor-polo.webp', 'Sharp': '/headshots/sharp2-polo.webp', 'Bradley': '/headshots/bradley2-polo.webp', 'Michael': '/headshots/michael7-polo.webp', 'Reid': '/headshots/reid7-polo.webp', 'Max': '/headshots/max4-polo.webp', 'Peter': '/headshots/peter-polo.webp', 'Phillip G': '/headshots/phillip6-polo.webp', 'Weston': '/headshots/weston-polo.webp', 'Will M': '/headshots/will-m6-polo.webp', 'Will G': '/headshots/will-g-polo.webp', 'Rob': '/headshots/rob8-polo.webp', 'Robert': '/headshots/robert3-polo.webp', 'Aaron': '/headshots/aaron-polo.webp', 'Banks': '/headshots/banks-polo.webp', 'Robinson': '/headshots/robinson-polo.webp', 'Philip H': '/headshots/philip-h-polo.webp', 'Harrison': '/headshots/harrison-polo.webp', 'Walker A': '/headshots/walker-a2-polo.webp', 'Preston': '/headshots/preston-polo.webp', 'Walker P': '/headshots/walker-p-polo.webp', 'Sam': '/headshots/sam-polo.webp', 'Jay': '/headshots/jay-polo.webp', 'Parker': '/headshots/parker-polo.webp',
 };
 
+
+/* Player cards (Dec 26, 2026): full name, team/tier/index fallback from
+   seed+sheet (live /api/players overrides), championship years verified
+   from Past Champions. Years played: no source in either spreadsheet
+   (Rookie column blank), so it is not shown rather than invented. */
+const PLAYER_INFO = {
+  'Bradley':['Bradley Bylenga','Orange','A',5.0,[]],'Mercer':['Mercer Heath','Orange','B',7.3,[]],'Trice':['Trice Moore','Orange','C',11.1,[2022,2024]],'Will M':['Will Myers','Orange','D',16.6,[]],
+  'James':['James McKenna','Green','A',6.8,[2026]],'William L':['William Love','Green','B',6.8,[2026]],'Trevor':['Trevor Timmons','Green','C',10.0,[2026]],'Kyle':['Kyle Duffy','Green','D',12.7,[2020,2023,2026]],
+  'Jay':['Jay Davis','Blue','A',3.8,[]],'Lee':['Lee Eaves','Blue','B',8.8,[]],'Max':['Max Timko','Blue','C',12.4,[]],'Peter':['Peter Bristow','Blue','D',14.0,[]],
+  'Phillip G':['Phillip Gardner','Red','A',5.8,[]],'Haigen':['Haigen Mirando','Red','B',7.0,[]],'Rob':['Rob Myers','Red','C',12.3,[]],'Will G':['Will Grattan','Red','D',20.0,[]],
+  'Sharp':['Sharp Turner','Purple','A',3.9,[2021]],'Walker A':['Walker Ard','Purple','B',10.5,[2025]],'Weston':['Weston Bates','Purple','C',10.2,[]],'Sam':['Sam Miller','Purple','D',17.1,[2021]],
+  'Robinson':['Robinson Sanders','Yellow','A',4.7,[]],'Thomas':['Thomas Rogers','Yellow','B',7.8,[2021,2022,2024]],'Steven':['Steven Craig','Yellow','C',10.7,[]],'Philip H':['Philip Howerton','Yellow','D',16.8,[]],
+  'Grier':['Grier Schwartz','Navy','A',0.6,[2025]],'Reynolds':['Reynolds Flowe','Navy','B',7.0,[2020]],'Hunter':['Hunter Griffin','Navy','C',12.3,[2020]],'Banks':['Banks Cromer','Navy','D',13.2,[]],
+  'Harrison':['Harrison Long','Maroon','A',2.1,[]],'Preston':['Preston Hall','Maroon','B',8.9,[2022]],'Parker':['Parker Nelson','Maroon','C',10.6,[]],'Doug':['Doug West','Maroon','D',14.1,[]],
+  'Cason':['Cason Wells','Teal','A',5.3,[]],'Michael':['Michael Spiers','Teal','B',9.4,[]],'Aaron':['Aaron Stevens','Teal','C',9.9,[]],'Ned':['Ned Ukrop','Teal','D',17.3,[]],
+  'Churchill':['Churchill Young','Coral','A',1.0,[]],'Reid':['Reid Farber','Coral','B',9.1,[]],'Walker P':['Walker Patrick','Coral','C',10.6,[2023,2025]],'Robert':['Robert James','Coral','D',17.5,[]],
+};
+let playerLiveCache = null;
+async function openPlayerCard(name) {
+  const info = PLAYER_INFO[name];
+  if (!info) return;
+  if (!playerLiveCache) {
+    try { const ps = await api('/api/players'); playerLiveCache = {}; ps.forEach(x => { playerLiveCache[x.name] = x; }); }
+    catch { playerLiveCache = {}; }
+  }
+  const live = playerLiveCache[name] || {};
+  const full = info[0], team = live.team || info[1], tier = live.tier || info[2];
+  const idx = live.ghin != null ? live.ghin : info[3], titles = info[4];
+  const hex = teamHex(team), src = HEADSHOTS[name];
+  closePlayerCard();
+  const wrap = document.createElement('div');
+  wrap.id = 'player-card-wrap';
+  wrap.innerHTML = `<div class="pc-backdrop" data-pc-close="1"></div>
+    <div class="pc-card" role="dialog" aria-label="${esc(full)} player card">
+      <button class="pc-close" data-pc-close="1" aria-label="Close">×</button>
+      <div class="pc-band" style="background:${hex}"></div>
+      ${src ? `<img class="pc-photo" style="border-color:${hex}" src="${src}" alt="${esc(full)}">`
+            : `<div class="pc-photo pc-placeholder" style="border-color:${hex};background:${hex}22;color:${hex}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></div>`}
+      <div class="pc-name">${esc(full)}${titles.length ? ' ' + '<img class="pc-trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(titles.length) : ''}</div>
+      <div class="pc-team" style="color:${hex}">${esc(team)} Team</div>
+      <div class="pc-stats">
+        <div><b>${esc(tier)}</b><span>Tier</span></div>
+        <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
+        <div><b>${titles.length}</b><span>Championships</span></div>
+      </div>
+      <div class="pc-titles">${titles.length ? 'Champion: ' + titles.join(' · ') : 'No championships yet'}</div>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('[data-pc-close]').forEach(el => el.onclick = closePlayerCard);
+}
+function closePlayerCard() { const w = document.getElementById('player-card-wrap'); if (w) w.remove(); }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#player-card-wrap, #ppick, .adminrow')) return;
+  const av = e.target.closest('[data-player]');
+  if (av) { openPlayerCard(av.dataset.player); return; }
+  const box = e.target.closest('.tmember, .scramble-head, .sched-player, .dplayer, .bname');
+  const inner = box && box.querySelector('[data-player]');
+  if (inner) openPlayerCard(inner.dataset.player);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayerCard(); });
+
 const TROPHIES = { 'Trice':2,'Thomas':3,'Kyle':3,'William L':1,'Hunter':1,'Reynolds':1,'James':1,'Trevor':1,'Walker P':2,'Grier':1,'Walker A':1,'Sharp':1,'Sam':1,'Preston':1 };
 function trophyHtml(name){ const n=TROPHIES[name]||0; return n? ' '+'<img class="trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(n):''; }
 function avatarHtml(name, color, cls) {
   const src = HEADSHOTS[name];
   const ring = teamHex(color);
   if (src) {
-    return `<span class="avatar ${cls || ''}" style="border-color:${ring}"><img src="${src}" alt="${esc(name)}" loading="lazy"></span>`;
+    return `<span class="avatar ${cls || ''}" data-player="${esc(name)}" style="border-color:${ring}"><img src="${src}" alt="${esc(name)}" loading="lazy"></span>`;
   }
   const initials = String(name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  return `<span class="avatar placeholder ${cls || ''}" style="border-color:${ring};background:${ring}22;color:${ring}" aria-label="${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></span>`;
+  return `<span class="avatar placeholder ${cls || ''}" data-player="${esc(name)}" style="border-color:${ring};background:${ring}22;color:${ring}" aria-label="${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></span>`;
 }
 
 const esc = (s) => String(s == null ? '' : s)
