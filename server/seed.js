@@ -34,8 +34,8 @@ const TEAMS = [
 
 const TIERS = {
   A: ['Grier', 'Churchill', 'Harrison', 'Jay', 'Sharp', 'Robinson', 'Bradley', 'Cason', 'Phillip G', 'James'],
-  B: ['William L', 'Haigen', 'Reynolds', 'Mercer', 'Thomas', 'Lee', 'Preston', 'Reid', 'Michael', 'Aaron'],
-  C: ['Trevor', 'Weston', 'Walker A', 'Parker', 'Walker P', 'Steven', 'Trice', 'Rob', 'Hunter', 'Max'],
+  B: ['William L', 'Haigen', 'Reynolds', 'Mercer', 'Thomas', 'Lee', 'Preston', 'Reid', 'Michael', 'Walker A'],
+  C: ['Trevor', 'Weston', 'Aaron', 'Parker', 'Walker P', 'Steven', 'Trice', 'Rob', 'Hunter', 'Max'],
   D: ['Kyle', 'Banks', 'Peter', 'Doug', 'Will M', 'Philip H', 'Sam', 'Ned', 'Robert', 'Will G'],
 };
 
