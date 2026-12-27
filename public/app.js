@@ -426,12 +426,11 @@ async function renderStandings() {
           <td class="total">${fmtPts(t.total)}</td>
         </tr>
         <tr class="teamdetail" data-team="${t.teamId}"${state.lbTeam === t.teamId ? '' : ' hidden'}>
-          <td colspan="9"><div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
+          <td colspan="9">${teamWinProbHtml(t)}<div class="teammembers">${(t.members || []).map(m => `<span class="tmember">${avatarHtml(m.name, t.color, 'sm')}<b>${esc(m.tier || '–')}</b> · ${esc(m.name)}${trophyHtml(m.name)}</span>`).join('')}</div></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
-    ${winProbHtml(data.teams)}
-    <div class="legend">${proj ? 'Projected — Every match scored as it stands right now.<br>' : ''}Win = 1 pt · Tie = 0.5 pt${prizeLegend()}</div>`;
+    <div class="legend">${proj ? 'Projected — Every match scored as it stands right now.<br>' : ''}Tap a team for its win probability.<br>Win = 1 pt · Tie = 0.5 pt${prizeLegend()}</div>`;
 
   $$('#lb-standings .lbmode .mpill').forEach(b => b.onclick = () => {
     if (state.lbMode === b.dataset.mode) return;
@@ -449,23 +448,34 @@ async function renderStandings() {
   });
 }
 
-/* Win Probability bars under the standings (Dec 26, 2026). Server
-   computes winProb from points, points remaining, and a slight
-   pre-tournament handicap seed; see winProbabilities in leaderboards. */
-function winProbHtml(teams) {
-  if (!teams || !teams.some(t => t.winProb != null)) return '';
-  const rows = [...teams].sort((a, b) => (b.winProb || 0) - (a.winProb || 0));
-  return `<div class="winprob">
-    <div class="winprob-title">Win Probability</div>
-    ${rows.map(t => {
-      const pct = t.winProb || 0;
-      const label = pct > 0 && pct < 0.1 ? '<0.1%' : pct.toFixed(1) + '%';
-      return `<div class="winprob-row">
-        <span class="winprob-team" style="color:${teamHex(t.color)}">${esc(t.color)}</span>
-        <span class="winprob-bar"><span style="width:${Math.min(100, pct)}%;background:${teamHex(t.color)}"></span></span>
-        <span class="winprob-pct">${label}</span>
-      </div>`;
-    }).join('')}
+/* Win Probability for ONE team, inside its expanded standings row
+   (Dec 26, 2026) — no leaderboard-wide card. Server computes it live
+   to the hole from banked points, every in-progress match's margin
+   and holes remaining, future matches, and the scramble; see
+   winProbabilities in leaderboards. The expanded team is kept in
+   state.lbTeam, so websocket re-renders update the % in place. */
+function teamWinProbHtml(t) {
+  const d = t.winProbDetail;
+  if (!d) return '';
+  const pct = d.pct || 0;
+  const label = pct > 0 && pct < 0.1 ? '<0.1%' : pct.toFixed(1) + '%';
+  const hex = teamHex(t.color);
+  const liveLines = (d.liveMatches || [])
+    .map(m => `<div class="teamwp-live"><b>M${m.matchNo}</b> · ${m.statuses.map(esc).join(' · ')}</div>`)
+    .join('');
+  return `<div class="teamwp">
+    <div class="teamwp-head">
+      <span class="teamwp-label">Win Probability</span>
+      <span class="teamwp-pct" style="color:${hex}">${label}</span>
+    </div>
+    <div class="teamwp-bar"><span style="width:${Math.min(100, pct)}%;background:${hex}"></span></div>
+    <div class="teamwp-grid">
+      <div><b>${fmtPts(d.currentPts)}</b><span>Current pts</span></div>
+      <div><b>${fmtPts(d.projectedPts)}</b><span>Projected final</span></div>
+      <div><b>${d.live} live</b><span>${d.won} won · ${d.lost} lost${d.tied ? ` · ${d.tied} tied` : ''} · ${d.future} to play</span></div>
+      <div><b>${d.holesLeft}</b><span>Team holes left</span></div>
+    </div>
+    ${liveLines}
   </div>`;
 }
 

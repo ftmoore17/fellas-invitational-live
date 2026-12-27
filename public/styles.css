@@ -642,12 +642,17 @@ body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px
 .pc-stats span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; }
 .pc-titles { margin-top: 14px; font-weight: 700; color: #475569; }
 
-/* Win Probability (Leaderboard, Dec 26, 2026) */
-.winprob { background:#fff; border-radius:var(--radius); box-shadow:0 1px 3px rgba(10,25,50,.08); padding:12px 14px; margin-top:12px; }
-.winprob-title { font-weight:800; font-size:15px; margin-bottom:8px; }
-.winprob-row { display:flex; align-items:center; gap:8px; padding:3px 0; }
-.winprob-team { width:58px; flex:none; font-weight:700; font-size:13px; }
-.winprob-bar { flex:1; min-width:0; height:10px; background:#eef2f7; border-radius:999px; overflow:hidden; }
-.winprob-bar > span { display:block; height:100%; border-radius:999px; transition:width .4s ease; }
-.winprob-pct { width:48px; flex:none; text-align:right; font-weight:800; font-size:13px; font-variant-numeric:tabular-nums; }
+/* Win Probability panel inside the tapped team's expanded standings
+   row (Dec 26, 2026) — dark standings style, team-color bar. */
+.teamwp { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px 12px 11px; margin:2px 0 11px; }
+.teamwp-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.teamwp-label { font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#9fb2d4; }
+.teamwp-pct { font-weight:900; font-size:30px; line-height:1; font-variant-numeric:tabular-nums; }
+.teamwp-bar { height:10px; background:rgba(255,255,255,.14); border-radius:999px; overflow:hidden; margin:8px 0 10px; }
+.teamwp-bar > span { display:block; height:100%; border-radius:999px; transition:width .4s ease; }
+.teamwp-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
+.teamwp-grid b { display:block; font-size:16px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums; }
+.teamwp-grid span { display:block; font-size:11px; font-weight:700; color:#9fb2d4; margin-top:1px; }
+.teamwp-live { font-size:12px; color:#c9d6ee; margin-top:7px; font-variant-numeric:tabular-nums; }
+.teamwp-live b { color:var(--gold); }
 .pc-meta { margin-top:8px; font-weight:600; color:#64748b; font-size:14px; }
