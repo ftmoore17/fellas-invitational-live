@@ -497,20 +497,34 @@ function prizeLegend() {
   return parts.length ? `<br>${parts.join(' · ')}` : '';
 }
 
+let lbPairsSeq = 0;
 async function renderLeaderboardPairs() {
   const host = $('#lb-pairs');
   if (!host) return;
   const n = state.lbMatch || 1;
-  host.innerHTML = `<div class="card center tiny">Loading pairings…</div>`;
+  const seq = ++lbPairsSeq;
+  // Keep the current pairings on screen while the next match loads.
+  // Swapping in a short "Loading" card collapses the page height, which
+  // makes the browser clamp the scroll position and jump to the top.
+  const y = window.scrollY;
+  const hasContent = host.children.length && !host.querySelector('.card.center.tiny');
+  if (hasContent) host.style.minHeight = host.offsetHeight + 'px';
+  else host.innerHTML = `<div class="card center tiny">Loading pairings…</div>`;
+  const done = (html) => {
+    if (seq !== lbPairsSeq || !document.body.contains(host)) return;
+    host.innerHTML = html;
+    host.style.minHeight = '';
+    if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  };
   try {
     const m = await api(`/api/matches/${n}`).catch(() => null);
     // For M6/M7: show placeholders until pairings are generated (via Admin Generate button)
     if ((n === 6 || n === 7) && (!m || !m.rows || m.rows.length === 0)) {
-      host.innerHTML = matchPlaceholderCard(n);
+      done(matchPlaceholderCard(n));
       return;
     }
-    host.innerHTML = m ? matchPairCard(m) : `<div class="card center tiny">No pairings yet.</div>`;
-  } catch { host.innerHTML = `<div class="card center tiny">Couldn't load pairings.</div>`; }
+    done(m ? matchPairCard(m) : `<div class="card center tiny">No pairings yet.</div>`);
+  } catch { done(`<div class="card center tiny">Couldn't load pairings.</div>`); }
 }
 
 /* Placeholder cards for M6/M7 Match Center until M5 is final.
