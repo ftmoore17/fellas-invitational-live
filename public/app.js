@@ -66,7 +66,7 @@ const COLLEGES = {
 const HOMETOWNS = {};
 const ROOKIE_YEARS = {};
 const BEST_FINISH = {}; // champions auto-show 1st
-const LOW_NET_WINS = {}; // roster name -> [years won individual low net]
+const SANDBAGGERS_SLUG = {}; // roster name -> [years won individual low net]
 let playerLiveCache = null;
 async function openPlayerCard(name) {
   const info = PLAYER_INFO[name];
@@ -95,10 +95,14 @@ async function openPlayerCard(name) {
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>
         <div><b>${titles.length}</b><span>Championships</span></div>
       </div>
-      <div class="pc-titles">${titles.length ? 'Champion: ' + titles.join(' · ') : 'No championships yet'}</div>
-      <div class="pc-meta">College: ${esc(COLLEGES[name] || '—')}</div>
-      <div class="pc-meta">Low Net: ${(LOW_NET_WINS[name]||[]).length ? esc((LOW_NET_WINS[name]).length + '× · ' + LOW_NET_WINS[name].join(' · ')) : '—'}</div>
-      <div class="pc-meta">Hometown: ${esc(HOMETOWNS[name] || '—')} · Rookie Year: ${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')} · Best Finish: ${esc(BEST_FINISH[name] || (titles.length ? '1st' : '—'))}</div>
+      ${titles.length ? `<div class="pc-titles"><span>Champion</span><b>${esc(titles.join(' · '))}</b></div>` : ''}
+      <div class="pc-rows">
+        <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
+        <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
+        <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
+        <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] || (titles.length ? '1st' : '—'))}</b></div>
+        <div class="pc-row"><span>Sandbaggers Slug</span><b>${(SANDBAGGERS_SLUG[name]||[]).length ? esc((SANDBAGGERS_SLUG[name]).length + '× · ' + SANDBAGGERS_SLUG[name].join(' · ')) : '—'}</b></div>
+      </div>
     </div>`;
   document.body.appendChild(wrap);
   wrap.querySelectorAll('[data-pc-close]').forEach(el => el.onclick = closePlayerCard);
@@ -1056,7 +1060,7 @@ async function renderBoards() {
   el.innerHTML = `
     <div class="pillrow" id="board-tabs">
       <button class="mpill ${b.view === 'match' ? 'active' : ''}" data-v="match">Match Low Net</button>
-      <button class="mpill ${b.view === 'weekend' ? 'active' : ''}" data-v="weekend">Weekend Low Net</button>
+      <button class="mpill ${b.view === 'weekend' ? 'active' : ''}" data-v="weekend">Weekend Sandbaggers Slug</button>
       <button class="mpill ${b.view === 'tickets' ? 'active' : ''}" data-v="tickets">Raffle Tickets</button>
       <button class="mpill ${b.view === 'tiebreaker' ? 'active' : ''}" data-v="tiebreaker">Tiebreaker</button>
     </div>
@@ -1137,7 +1141,7 @@ async function renderMatchBoard() {
     : data.format === 'singles' ? `Match ${n} · Low Net — ${esc(data.nineLabel)}`
     : `Match ${n} · Pair Low Net — ${esc(data.nineLabel)}`;
   const who = data.format === 'scramble' ? 'Team' : data.format === 'singles' ? 'Player' : 'Pair';
-  // M4/M5 are split-tee matches (each pair plays front or back); Low Net is
+  // M4/M5 are split-tee matches (each pair plays front or back); Sandbaggers Slug is
   // ranked within each nine — flagged with an asterisk + footnote (Trice).
   const splitNote = n === 4 || n === 5;
   const prizeKey = data.format === 'scramble' ? 'scrambleLowNet' : data.format === 'singles' ? 'singlesLowNet' : 'matchLowNet';
@@ -1246,7 +1250,7 @@ async function renderWeekendBoard() {
   let data;
   try { data = await api(`/api/boards/weekend${tier}`); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
-  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Low Net ${state.boards.tier === 'ALL' ? '' : '· Tier ' + esc(state.boards.tier)}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
+  let html = `<div class="card prizehead"><div class="ph-main"><div class="boardtitle"><h2>Weekend Sandbaggers Slug ${state.boards.tier === 'ALL' ? '' : '· Tier ' + esc(state.boards.tier)}</h2></div><div class="sub">Tap a player for per-course scoring.</div></div>${prizeTitle(state.boards.tier === 'ALL' ? 'weekendLowNet' : 'tierLowNet')}</div>`;
   html += `<div class="boardhead"><span></span><span>Player</span><span class="num">Thru</span><span class="num">Net</span><span class="num">To Par</span></div>`;
   data.rows.forEach((r, i) => {
     html += `<details class="boardrow" data-pid="${r.playerId}"${state.boards.weekendPlayer === r.playerId ? ' open' : ''}><summary><span class="rank">${i + 1}</span>`
@@ -1749,7 +1753,7 @@ async function adminPrizes() {
   try { t = await api('/api/tournament'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const p = t.prizes || {};
-  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', 'Weekend Low Net'], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
+  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', 'Weekend Sandbaggers Slug'], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
   el.innerHTML = `<div class="card"><h2>Prize Settings</h2><div class="sub">Updates the scoreboard legend and boards immediately.</div>
     ${fields.map(([k, l]) => `<label class="f">${l} ($)</label><input data-pk="${k}" type="number" value="${p[k] == null ? '' : p[k]}">`).join('')}
     <label class="f">MVP Award</label><input data-pk="mvpPutter" value="${esc(p.mvpPutter || '')}">

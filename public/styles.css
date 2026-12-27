@@ -640,7 +640,9 @@ body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px
 .pc-stats div { background: #f1f5f9; border-radius: 12px; padding: 10px 4px; }
 .pc-stats b { display: block; font-size: 20px; }
 .pc-stats span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; }
-.pc-titles { margin-top: 14px; font-weight: 700; color: #475569; }
+.pc-titles { margin-top: 14px; display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.pc-titles span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+.pc-titles b { font-size: 16px; font-weight: 800; color: #0f172a; }
 
 /* Win Probability panel inside the tapped team's expanded standings
    row (Dec 26, 2026) — dark standings style, team-color bar. */
@@ -655,4 +657,8 @@ body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px
 .teamwp-grid span { display:block; font-size:11px; font-weight:700; color:#9fb2d4; margin-top:1px; }
 .teamwp-live { font-size:12px; color:#c9d6ee; margin-top:7px; font-variant-numeric:tabular-nums; }
 .teamwp-live b { color:var(--gold); }
-.pc-meta { margin-top:8px; font-weight:600; color:#64748b; font-size:14px; }
+.pc-rows { margin-top: 14px; text-align: left; }
+.pc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 2px; border-top: 1px solid #e8edf3; }
+.pc-row:last-child { border-bottom: 1px solid #e8edf3; }
+.pc-row span { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+.pc-row b { flex: 1; text-align: right; font-size: 16px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
