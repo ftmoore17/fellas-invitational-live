@@ -65,7 +65,7 @@ const COLLEGES = {
 };
 const HOMETOWNS = { 'Trice': 'Richmond, VA' };
 const ROOKIE_YEARS = { 'Trice': 2020 };
-const BEST_FINISH = {}; // roster name -> ['2nd',[2024]] ; champions auto-show 1st (years)
+const BEST_FINISH = {}; // roster name -> ['2nd',[2024]] ; shown as finish, plus (N times) if multiple
 const SANDBAGGERS_SLUG = { 'Preston': [2022] }; // roster name -> [years won individual low net]
 let playerLiveCache = null;
 async function openPlayerCard(name) {
@@ -101,7 +101,7 @@ async function openPlayerCard(name) {
         <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
         <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
-        <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + ' (' + BEST_FINISH[name][1].join(', ') + ')' : (titles.length ? '1st (' + titles.join(', ') + ')' : '—'))}</b></div>
+        <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + (BEST_FINISH[name][1].length > 1 ? ' (' + BEST_FINISH[name][1].length + ' times)' : '') : (titles.length ? '1st' + (titles.length > 1 ? ' (' + titles.length + ' times)' : '') : '—'))}</b></div>
       </div>
     </div>`;
   document.body.appendChild(wrap);
