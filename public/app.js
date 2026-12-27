@@ -119,7 +119,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayerCard(); });
 
 const TROPHIES = { 'Trice':2,'Thomas':3,'Kyle':3,'William L':1,'Hunter':1,'Reynolds':1,'James':1,'Trevor':1,'Walker P':2,'Grier':1,'Walker A':1,'Sharp':1,'Sam':1,'Preston':1 };
-function trophyHtml(name){ const n=TROPHIES[name]||0; return n? ' '+'<img class="trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(n):''; }
+function trophyHtml(name){ const n=TROPHIES[name]||0; return n? ''+'<img class="trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(n):''; }
 function avatarHtml(name, color, cls) {
   const src = HEADSHOTS[name];
   const ring = teamHex(color);

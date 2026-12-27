@@ -618,7 +618,7 @@ details.boardrow summary .bname, div.boardrow .brow .bname { gap: 7px; }
 details.boardrow summary .bname .t, div.boardrow .brow .bname .t { white-space: nowrap; }
 .avatar img { transform: scale(1.0); }
 
-.trophy{width:20px;height:20px;vertical-align:-2px;margin-left:1px}
+.trophy{width:15px;height:15px;vertical-align:-2px;margin-left:-3px}
 body.scoring-lock .scorer-card{padding-top:4px;padding-bottom:4px;margin-bottom:3px}
 body.scoring-lock .score-status{padding-top:5px;padding-bottom:5px;margin-bottom:3px}
 body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px}
