@@ -1931,7 +1931,7 @@ async function renderCalcutta() {
       <h2 class="cteam-head"><span><span class="cdot" style="background:${teamHex(t.color)}"></span> ${esc(t.color)}</span><span>${cMoney(t.total_cents)} Total</span></h2>
       ${t.bids.length === 0 ? `<div class="sub">No bids yet.</div>` : t.bids.map(b => `
         <div class="cbid">
-          ${avatarHtml(b.name, t.color)}
+          ${avatarHtml(b.name, b.team_color || 'Gray')}
           <div class="cbid-main">
             <span>${esc(b.name)}</span>
             <span class="tiny">${b.pct}% of team</span>
@@ -1968,7 +1968,7 @@ async function renderCalcutta() {
       ${payoutData.payouts.map(p => `
         <div class="cpay">
           <div class="cpay-head"><span class="cdot" style="background:${teamHex(p.color)}"></span><b>${ordinal(p.place)} · ${esc(p.color)}</b></div>
-          ${p.cuts.map(c => `<div class="cbid">${avatarHtml(c.name, p.color)}<div class="cbid-main"><b>${esc(c.name)}</b><span class="tiny">${c.pct}% of team</span></div><div class="cbid-amt">${cMoney(c.cut_cents)}</div></div>`).join('')}
+          ${p.cuts.map(c => `<div class="cbid">${avatarHtml(c.name, c.team_color || 'Gray')}<div class="cbid-main"><b>${esc(c.name)}</b><span class="tiny">${c.pct}% of team</span></div><div class="cbid-amt">${cMoney(c.cut_cents)}</div></div>`).join('')}
         </div>`).join('')}`}
     </div>`;
 
