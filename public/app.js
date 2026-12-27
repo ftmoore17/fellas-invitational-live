@@ -1290,7 +1290,7 @@ async function renderSchedule() {
       // The back-nine match follows the front 9 (and vice versa for
       // groups that started on the back) — name the nine just played.
       lineTop = `Following ${nine === 'Back' ? 'Front' : 'Back'} 9`;
-    } else if (n === 7 && p && !p.teeTime) {
+    } else if (n === 7) {
       lineTop = 'Following Front 9';
     } else {
       lineTop = esc(p && p.teeTime ? p.teeTime : 'TBD');
