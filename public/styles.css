@@ -507,6 +507,7 @@ table.rows.mini td { padding: 8px 10px; }
 .prizehead .ph-main { flex: 1; min-width: 0; }
 .prizehead .sub { margin-bottom: 0; }
 .prizetitle { flex: none; margin-left: auto; font-weight: 800; font-size: 22px; color: #A8842A; white-space: nowrap; }
+.raffleprizes { text-align: right; line-height: 1.25; }
 
 /* ---------- boards: taken-net highlight ---------- */
 .dchip span.taken { background: var(--navy-600); color: #fff; border-radius: 4px; padding: 1px 4px; font-weight: 800; }
