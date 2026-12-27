@@ -35,8 +35,9 @@ function getBoard(tournamentId) {
     `SELECT id, color, sort_order FROM teams WHERE tournament_id = ? ORDER BY sort_order, id`
   ).all(tournamentId);
   const bids = db.prepare(
-    `SELECT b.id, b.team_id, b.amount_cents, b.paid, p.id AS player_id, COALESCE(p.name, b.bidder_name) AS player_name
+    `SELECT b.id, b.team_id, b.amount_cents, b.paid, p.id AS player_id, COALESCE(p.name, b.bidder_name) AS player_name, bt.color AS bidder_team_color
      FROM calcutta_bids b LEFT JOIN players p ON p.id = b.bidder_player_id
+     LEFT JOIN teams bt ON bt.id = p.team_id
      WHERE b.tournament_id = ? ORDER BY player_name`
   ).all(tournamentId);
 
@@ -61,6 +62,7 @@ function getBoard(tournamentId) {
         id: b.id,
         player_id: b.player_id,
         name: b.player_name,
+        team_color: b.bidder_team_color || null,
         amount_cents: b.amount_cents,
         pct: totalCents > 0 ? +(b.amount_cents / totalCents * 100).toFixed(1) : 0,
         paid: !!b.paid,
@@ -109,6 +111,7 @@ function getPayouts(tournamentId) {
       const team = teamBids.get(row.teamId);
       const cuts = team ? team.bids.map(b => ({
         name: b.name,
+        team_color: b.team_color,
         amount_cents: b.amount_cents,
         pct: b.pct,
         cut_cents: team.total_cents > 0 ? Math.floor(prizeCents * b.amount_cents / team.total_cents / 100) * 100 : 0,
