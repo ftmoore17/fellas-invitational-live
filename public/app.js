@@ -66,6 +66,7 @@ const COLLEGES = {
 const HOMETOWNS = {};
 const ROOKIE_YEARS = {};
 const BEST_FINISH = {}; // champions auto-show 1st
+const LOW_NET_WINS = {}; // roster name -> [years won individual low net]
 let playerLiveCache = null;
 async function openPlayerCard(name) {
   const info = PLAYER_INFO[name];
@@ -96,6 +97,7 @@ async function openPlayerCard(name) {
       </div>
       <div class="pc-titles">${titles.length ? 'Champion: ' + titles.join(' · ') : 'No championships yet'}</div>
       <div class="pc-meta">College: ${esc(COLLEGES[name] || '—')}</div>
+      <div class="pc-meta">Low Net: ${(LOW_NET_WINS[name]||[]).length ? esc((LOW_NET_WINS[name]).length + '× · ' + LOW_NET_WINS[name].join(' · ')) : '—'}</div>
       <div class="pc-meta">Hometown: ${esc(HOMETOWNS[name] || '—')} · Rookie Year: ${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')} · Best Finish: ${esc(BEST_FINISH[name] || (titles.length ? '1st' : '—'))}</div>
     </div>`;
   document.body.appendChild(wrap);
