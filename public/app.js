@@ -65,7 +65,7 @@ const COLLEGES = {
 };
 const HOMETOWNS = {};
 const ROOKIE_YEARS = {};
-const BEST_FINISH = {}; // champions auto-show 1st
+const BEST_FINISH = {}; // roster name -> ['2nd',[2024]] ; champions auto-show 1st (years)
 const SANDBAGGERS_SLUG = { 'Preston': [2022] }; // roster name -> [years won individual low net]
 let playerLiveCache = null;
 async function openPlayerCard(name) {
@@ -100,7 +100,7 @@ async function openPlayerCard(name) {
         <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
         <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
-        <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] || (titles.length ? '1st' : '—'))}</b></div>
+        <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + ' (' + BEST_FINISH[name][1].join(', ') + ')' : (titles.length ? '1st (' + titles.join(', ') + ')' : '—'))}</b></div>
         <div class="pc-row"><span>Sandbagger's Slug</span><b>${(SANDBAGGERS_SLUG[name]||[]).length ? esc((SANDBAGGERS_SLUG[name]).length + '× · ' + SANDBAGGERS_SLUG[name].join(' · ')) : '—'}</b></div>
       </div>
     </div>`;
@@ -1753,7 +1753,7 @@ async function adminPrizes() {
   try { t = await api('/api/tournament'); }
   catch (e) { el.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div></div>`; return; }
   const p = t.prizes || {};
-  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', 'Weekend Sandbagger's Slug'], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
+  const fields = [['first', '1st Place'], ['second', '2nd Place'], ['weekendLowNet', "Weekend Sandbagger's Slug"], ['matchLowNet', 'Match Low Net (each)'], ['scrambleLowNet', 'Scramble Low Net'], ['singlesLowNet', 'Singles Low Net (each)'], ['tierLowNet', 'Tier Low Net (each)']];
   el.innerHTML = `<div class="card"><h2>Prize Settings</h2><div class="sub">Updates the scoreboard legend and boards immediately.</div>
     ${fields.map(([k, l]) => `<label class="f">${l} ($)</label><input data-pk="${k}" type="number" value="${p[k] == null ? '' : p[k]}">`).join('')}
     <label class="f">MVP Award</label><input data-pk="mvpPutter" value="${esc(p.mvpPutter || '')}">
