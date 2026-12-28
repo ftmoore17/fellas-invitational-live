@@ -60,14 +60,14 @@ const PLAYER_INFO = {
    sheet City/State/College; rookie year/years attended from sheet
    columns M/N (2020-2026 rosters). Blank = unknown, shown as —. */
 const COLLEGES = {
-  'Bradley': "Clemson", 'Mercer': "South Carolina", 'Trice': "Clemson", 'William L': "Clemson",
-  'Trevor': "Clemson", 'Kyle': "Clemson", 'Jay': "Clemson", 'Peter': "Wake Forest",
-  'Phillip G': "Clemson", 'Haigen': "Alabama", 'Will G': "Clemson", 'Sharp': "Clemson",
-  'Walker A': "Clemson", 'Weston': "Wofford", 'Sam': "Clemson", 'Thomas': "Clemson",
-  'Steven': "Clemson", 'Philip H': "UNC", 'Grier': "Clemson", 'Reynolds': "Clemson",
-  'Hunter': "Clemson", 'Banks': "South Carolina", 'Harrison': "South Carolina", 'Preston': "Coastal Carolina",
-  'Doug': "UVA", 'Michael': "Clemson", 'Aaron': "Clemson", 'Ned': "Davidson",
-  'Churchill': "UVA", 'Reid': "UNC", 'Walker P': "Clemson", 'Robert': "Clemson",
+  'Bradley': "Clemson University", 'Mercer': "University of South Carolina", 'Trice': "Clemson University", 'William L': "Clemson University",
+  'Trevor': "Clemson University", 'Kyle': "Clemson University", 'Jay': "Clemson University", 'Peter': "Wake Forest University",
+  'Phillip G': "Clemson University", 'Haigen': "University of Alabama", 'Will G': "Clemson University", 'Sharp': "Clemson University",
+  'Walker A': "Clemson University", 'Weston': "Wofford College", 'Sam': "Clemson University", 'Thomas': "Clemson University",
+  'Steven': "Clemson University", 'Philip H': "University of North Carolina", 'Grier': "Clemson University", 'Reynolds': "Clemson University",
+  'Hunter': "Clemson University", 'Banks': "University of South Carolina", 'Harrison': "University of South Carolina", 'Preston': "Coastal Carolina University",
+  'Doug': "University of Virginia", 'Michael': "Clemson University", 'Aaron': "Clemson University", 'Ned': "Davidson College",
+  'Churchill': "University of Virginia", 'Reid': "University of North Carolina", 'Walker P': "Clemson University", 'Robert': "Clemson University",
 };
 const HOMETOWNS = {
   'Bradley': "Greenville, SC", 'Trice': "Richmond, VA", 'William L': "Columbia, SC", 'Kyle': "Sumter, SC",
@@ -135,8 +135,8 @@ async function openPlayerCard(name) {
       ${titles.length ? `<div class="pc-titles"><span>Fellas Champion</span><b>${esc(titles.join(' · '))}</b></div>` : ''}
       ${(SANDBAGGERS_SLUG[name]||[]).length ? `<div class="pc-titles"><span>Sandbagger's Slug</span><b>${esc(SANDBAGGERS_SLUG[name].join(' · '))}</b></div>` : ''}
       <div class="pc-rows">
-        <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
+        <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
         <div class="pc-row"><span>Years Attended</span><b>${esc(YEARS_ATTENDED[name] != null ? YEARS_ATTENDED[name] : '—')}</b></div>
         <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + (BEST_FINISH[name][1].length > 1 ? ' (' + BEST_FINISH[name][1].length + ' times)' : '') : (titles.length ? '1st' + (titles.length > 1 ? ' (' + titles.length + ' times)' : '') : '—'))}</b></div>
