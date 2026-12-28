@@ -144,7 +144,7 @@ const BEST_FINISH = {
   'Walker P': ['1st', [2023, 2025]],
   'Robert': ['2nd', [2025]],
 }; // roster name -> [finish,[years]] from Aug recap emails (2021 sheet, no recap email)
-const SANDBAGGERS_SLUG = { 'Preston': [2022] }; // roster name -> [years won individual low net]
+const SANDBAGGERS_SLUG = { 'Lee': [2026], 'Andrew': [2025], 'Braden': [2024], 'Reid': [2023], 'Preston': [2022], 'Garrett': [2021], 'William L': [2020] }; // roster name -> [years won individual low net]; Andrew Carleton/Braden Shockley/Garrett Keller not in current 40-player test roster
 let playerLiveCache = null;
 async function openPlayerCard(name) {
   const info = PLAYER_INFO[name];
