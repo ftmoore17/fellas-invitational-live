@@ -56,15 +56,52 @@ const PLAYER_INFO = {
   'Cason':['Cason Wells','Teal','A',5.3,[]],'Michael':['Michael Spiers','Teal','B',9.4,[]],'Aaron':['Aaron Stevens','Teal','C',9.9,[]],'Ned':['Ned Ukrop','Teal','D',17.3,[]],
   'Churchill':['Churchill Young','Coral','A',1.0,[]],'Reid':['Reid Farber','Coral','B',9.1,[]],'Walker P':['Walker Patrick','Coral','C',10.6,[2023,2025]],'Robert':['Robert James','Coral','D',17.5,[]],
 };
-/* Fill in as Trice provides them, keyed by roster name. Colleges below
-   are the only ones explicitly verified in the sweep log; do not guess. */
+/* Profile stats (Dec 28, 2026): college/hometown from Ongoing Roster
+   sheet City/State/College; rookie year/years attended from sheet
+   columns M/N (2020-2026 rosters). Blank = unknown, shown as —. */
 const COLLEGES = {
-  'Trice': 'Clemson', 'Bradley': 'Clemson', 'Sharp': 'Clemson',
-  'Grier': 'Clemson', 'Michael': 'Clemson', 'Banks': 'South Carolina',
-  'Reid': 'UNC',
+  'Bradley': "Clemson", 'Mercer': "South Carolina", 'Trice': "Clemson", 'William L': "Clemson",
+  'Trevor': "Clemson", 'Kyle': "Clemson", 'Jay': "Clemson", 'Peter': "Wake Forest",
+  'Phillip G': "Clemson", 'Haigen': "Alabama", 'Will G': "Clemson", 'Sharp': "Clemson",
+  'Walker A': "Clemson", 'Weston': "Wofford", 'Sam': "Clemson", 'Thomas': "Clemson",
+  'Steven': "Clemson", 'Philip H': "UNC", 'Grier': "Clemson", 'Reynolds': "Clemson",
+  'Hunter': "Clemson", 'Banks': "South Carolina", 'Harrison': "South Carolina", 'Preston': "Coastal Carolina",
+  'Doug': "UVA", 'Michael': "Clemson", 'Aaron': "Clemson", 'Ned': "Davidson",
+  'Churchill': "UVA", 'Reid': "UNC", 'Walker P': "Clemson", 'Robert': "Clemson",
 };
-const HOMETOWNS = { 'Trice': 'Richmond, VA' };
-const ROOKIE_YEARS = { 'Trice': 2020 };
+const HOMETOWNS = {
+  'Bradley': "Greenville, SC", 'Trice': "Richmond, VA", 'William L': "Columbia, SC", 'Kyle': "Sumter, SC",
+  'Peter': "Columbia, SC", 'Haigen': "Greenville, SC", 'Will G': "Richmond, VA", 'Sharp': "Sumter, SC",
+  'Walker A': "Sumter, SC", 'Sam': "Charleston, SC", 'Robinson': "Greenwood, SC", 'Thomas': "Charleston, SC",
+  'Steven': "Charleston, SC", 'Philip H': "Charlotte, NC", 'Grier': "Sumter, SC", 'Reynolds': "Greenwood, SC",
+  'Hunter': "Columbia, SC", 'Banks': "Columbia, SC", 'Harrison': "Columbia, SC", 'Doug': "Richmond, VA",
+  'Michael': "Greenville, SC", 'Aaron': "Florence, SC", 'Ned': "Richmond, VA", 'Churchill': "Richmond, VA",
+  'Reid': "Charlotte, NC",
+};
+const ROOKIE_YEARS = {
+  'Bradley': 2020, 'Mercer': 2026, 'Trice': 2020, 'Will M': 2025,
+  'James': 2026, 'William L': 2020, 'Trevor': 2026, 'Kyle': 2020,
+  'Jay': 2021, 'Lee': 2026, 'Max': 2026, 'Peter': 2021,
+  'Phillip G': 2026, 'Haigen': 2021, 'Rob': 2026, 'Will G': 2025,
+  'Sharp': 2020, 'Walker A': 2024, 'Weston': 2025, 'Sam': 2021,
+  'Robinson': 2026, 'Thomas': 2020, 'Steven': 2020, 'Philip H': 2026,
+  'Grier': 2025, 'Reynolds': 2020, 'Hunter': 2020, 'Banks': 2021,
+  'Harrison': 2025, 'Preston': 2021, 'Parker': 2024, 'Doug': 2021,
+  'Cason': 2026, 'Michael': 2025, 'Aaron': 2026, 'Ned': 2026,
+  'Churchill': 2025, 'Reid': 2023, 'Walker P': 2023, 'Robert': 2024,
+};
+const YEARS_ATTENDED = {
+  'Bradley': 7, 'Mercer': 1, 'Trice': 7, 'Will M': 2,
+  'James': 1, 'William L': 6, 'Trevor': 1, 'Kyle': 7,
+  'Jay': 4, 'Lee': 1, 'Max': 1, 'Peter': 5,
+  'Phillip G': 1, 'Haigen': 5, 'Rob': 1, 'Will G': 2,
+  'Sharp': 7, 'Walker A': 3, 'Weston': 2, 'Sam': 4,
+  'Robinson': 1, 'Thomas': 7, 'Steven': 7, 'Philip H': 1,
+  'Grier': 2, 'Reynolds': 7, 'Hunter': 6, 'Banks': 6,
+  'Harrison': 2, 'Preston': 6, 'Parker': 3, 'Doug': 4,
+  'Cason': 1, 'Michael': 2, 'Aaron': 1, 'Ned': 1,
+  'Churchill': 2, 'Reid': 3, 'Walker P': 4, 'Robert': 3,
+};
 const BEST_FINISH = {}; // roster name -> ['2nd',[2024]] ; shown as finish, plus (N times) if multiple
 const SANDBAGGERS_SLUG = { 'Preston': [2022] }; // roster name -> [years won individual low net]
 let playerLiveCache = null;
@@ -101,6 +138,7 @@ async function openPlayerCard(name) {
         <div class="pc-row"><span>College</span><b>${esc(COLLEGES[name] || '—')}</b></div>
         <div class="pc-row"><span>Hometown</span><b>${esc(HOMETOWNS[name] || '—')}</b></div>
         <div class="pc-row"><span>Rookie Year</span><b>${esc(ROOKIE_YEARS[name] != null ? ROOKIE_YEARS[name] : '—')}</b></div>
+        <div class="pc-row"><span>Years Attended</span><b>${esc(YEARS_ATTENDED[name] != null ? YEARS_ATTENDED[name] : '—')}</b></div>
         <div class="pc-row"><span>Best Finish</span><b>${esc(BEST_FINISH[name] ? BEST_FINISH[name][0] + (BEST_FINISH[name][1].length > 1 ? ' (' + BEST_FINISH[name][1].length + ' times)' : '') : (titles.length ? '1st' + (titles.length > 1 ? ' (' + titles.length + ' times)' : '') : '—'))}</b></div>
       </div>
     </div>`;
