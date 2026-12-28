@@ -167,7 +167,7 @@ async function openPlayerCard(name) {
       ${src ? `<img class="pc-photo" style="border-color:${hex}" src="${src}" alt="${esc(full)}">`
             : `<div class="pc-photo pc-placeholder" style="border-color:${hex};background:${hex}22;color:${hex}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".55"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" fill="currentColor" opacity=".55"/></svg></div>`}
       <div class="pc-name">${esc(full)}${titles.length ? ' ' + '<img class="pc-trophy" src="/headshots/fellas-trophy.png" alt="Fellas champion">'.repeat(titles.length) : ''}</div>
-      <div class="pc-team" style="color:${hex}">${esc(team)} Team · Tier ${esc(tier)}</div>
+      <div class="pc-team" style="color:${hex}">${esc(team)} Team</div>
       <div class="pc-stats">
         <div><b>${esc(tier)}</b><span>Tier</span></div>
         <div><b>${Number(idx).toFixed(1)}</b><span>Handicap Index</span></div>

@@ -637,7 +637,7 @@ body.scoring-lock .btn.block{margin-top:4px;padding-top:10px;padding-bottom:10px
 .pc-name { font-size: 24px; font-weight: 800; margin-top: 10px; line-height: 1.15; }
 .pc-trophy { width: 24px; height: 24px; vertical-align: -3px; }
 .pc-team { font-weight: 800; margin-top: 3px; }
-.pc-stats { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 8px; margin-top: 16px; }
+.pc-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
 .pc-stats div { background: #f1f5f9; border-radius: 12px; padding: 10px 4px; }
 .pc-stats b { display: block; font-size: 20px; }
 .pc-stats span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; }
